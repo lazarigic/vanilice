@@ -1,6 +1,6 @@
 {
   "name": "vanilice",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "One file lists your cookies. The consent banner, the cookie policy and the checks are made from it.",
   "license": "MIT",
   "type": "module",

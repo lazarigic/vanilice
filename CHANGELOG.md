@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 0.2.1, 23 December 2026
 
 - An AI proofread the translations. Corrected sentences in Bulgarian, French, German, Italian and Serbian.
 - A clearer README, with pictures.
