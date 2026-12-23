@@ -22,6 +22,8 @@ export async function serve() {
     '/sr': () => html(body, {lang: 'sr-Latn', head: start('{}')}),
     '/module': () => html(body + `<script type="module">import {start} from '/dist/vanilice.mjs'; const register = await (await fetch('/register.json')).json(); window.calls = []; window.consent = start(register, {consentMode: false, onDecision: decision => calls.push(decision)});</script>`),
     '/csp': () => html(body, {head: start('{}')}),
+    '/framed': () => html(body + `<iframe src="http://localhost:${server.address().port}/frame"></iframe><iframe sandbox srcdoc="x"></iframe>`, {head: `<script src="/dist/vanilice.js"></script><script src="/register.js"></script><script>Vanilice.start(cookieRegister)</script>`}),
+    '/frame': () => html(`<script>localStorage.setItem('hidden', '1')</script>`),
     '/blank': () => html('<p>blank</p>'),
   };
   const server = createServer((request, response) => {

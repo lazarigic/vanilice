@@ -35,13 +35,18 @@ test('init, check, freeze and policy', async () => {
 
 test('scan of a page: clean, with something hidden, and where consent never starts', async () => {
   const site = await serve();
-  const [clean, hidden] = [folder(), folder()];
+  const [clean, hidden, framed] = [folder(), folder(), folder()];
+  const early = fixture();
+  Object.assign(early.services[1], {hosts: ['frame.example'], beforeConsent: {en: 'x', 'sr-Latn': 'x'}});
+  save(framed, early);
   save(clean, fixture());
   save(hidden, fixture({cookieName: 'other'}));
-  const [good, blank, wrong] = await Promise.all([run(clean, 'scan', site.origin + '/stay'), run(clean, 'scan', site.origin + '/blank'), run(hidden, 'scan', site.origin + '/stay')]);
+  const [good, blank, wrong, frames] = await Promise.all([run(clean, 'scan', site.origin + '/stay'), run(clean, 'scan', site.origin + '/blank'), run(hidden, 'scan', site.origin + '/stay'),
+    run(framed, 'scan', site.origin + '/framed')]);
   site.close();
   assert.equal(good.code, 1, good.out);
   assert.match(good.out, /✓ .*before an answer[\s\S]*✗ .*after "Reject all"[\s\S]*not in the register: sessionStorage log/, 'the test page keeps a log that the register does not name');
+  assert.equal(frames.out.match(/not in the register: localStorage hidden \(localhost\)/g)?.length, 2, frames.out);
   assert.deepEqual([blank.code, /nothing was checked/.test(blank.out)], [1, true]);
   assert.deepEqual([wrong.code, /not remembered/.test(wrong.out)], [1, true]);
 });

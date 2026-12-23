@@ -121,6 +121,7 @@ export function loadRegister(raw) {
         `${at}: lasts must be "session", "until-cleared" or {"${units.join('|')}": number}`);
       need(store.path === undefined || (type === 'cookie' && /^\/[^\s;]*$/.test(store.path)), `${at}: path must start with / and belongs to cookies`);
       need(store.domain === undefined || (type === 'cookie' && hostShape.test(store.domain)), `${at}: domain must be a host name and belongs to cookies`);
+      need(!store.path || !String(store.name).endsWith('*'), `${at}: a name with * cannot have a path, because a page cannot see which cookies are there`);
       perLanguage(store.purpose, `${at}.purpose`);
       return {name: store.name, type, lasts, purpose: store.purpose, path: store.path, domain: store.domain};
     });
@@ -129,10 +130,16 @@ export function loadRegister(raw) {
   });
   need(new Set(services.map(({id}) => id)).size === services.length, 'service ids must not repeat');
 
+  // One name, one category: otherwise nobody could tell whether a found cookie was allowed.
+  const everyStore = services.flatMap(({id, category, stores}) => stores.filter(({name}) => isText(name)).map(({name, type}) => ({id, category, name, type})));
+  everyStore.forEach((a, index) => everyStore.slice(index + 1).forEach(b => need(a.category === b.category || a.type !== b.type || !overlap(a.name, b.name),
+    `"${a.name}" of "${a.id}" and "${b.name}" of "${b.id}" are the same ${a.type} in two categories`)));
+
   const retired = list(raw.retired, 'retired').map(entry => typeof entry === 'string' ? {name: entry} : isObject(entry) ? entry : {});
   for (const entry of retired) {
     known(entry, ['name', 'path', 'domain'], `retired "${entry.name}"`);
     if (!pattern(entry.name, 'retired')) continue;
+    need(!entry.path || !entry.name.endsWith('*'), `retired "${entry.name}": a name with * cannot have a path`);
     for (const {stores} of services) for (const {name} of stores) if (isText(name)) need(!overlap(entry.name, name), `retired "${entry.name}" would delete "${name}", which is in use`);
   }
   for (const [name, where] of [...retired.map(({name}) => [name, 'retired']), ...services.flatMap(({id, stores}) => stores.map(({name}) => [name, id]))]) {
@@ -157,6 +164,6 @@ export function consentScope({categories, services}) {
   return {
     categories: categories.map(({id, required, gpc, consentMode}) => ({id, required, gpc, consentMode: [...consentMode].sort()})),
     services: services.map(({id, provider, category, hosts, beforeConsent, stores}) => ({id, provider, category, hosts: [...hosts].sort(), beforeConsent: Boolean(beforeConsent),
-      stores: stores.map(({name, type, lasts}) => ({name, type, lasts})).sort((a, b) => a.name < b.name ? -1 : 1)})).sort((a, b) => a.id < b.id ? -1 : 1),
+      stores: stores.map(({name, type, lasts, path = '/', domain = ''}) => ({name, type, lasts, path, domain})).sort((a, b) => a.name < b.name ? -1 : 1)})).sort((a, b) => a.id < b.id ? -1 : 1),
   };
 }

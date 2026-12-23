@@ -71,7 +71,8 @@ See [examples/starter.json](examples/starter.json) for a whole one.
 | `text` | your own words, or a new language |
 
 A name is exact, or its beginning followed by one `*`: `_ga_*`. Add `path` or `domain` to a cookie that is not set for
-the whole site, otherwise it cannot be deleted from other pages.
+the whole site, otherwise it cannot be deleted from other pages. Such a cookie needs its exact name. One name may belong
+to one category only.
 
 ## Commands
 
@@ -87,7 +88,8 @@ npx vanilice scan https://example.com/    # needs: npm install --save-dev playwr
 visitors were asked.
 
 `scan` visits with a clean browser twice: before an answer, and after "Reject all". With `--accept` it also accepts,
-which on a live site counts as a real visit in your statistics.
+which on a live site counts as a real visit in your statistics. It reads cookies, localStorage and sessionStorage, in
+frames too, but not IndexedDB, and only on the pages you name.
 
 ## Options for `start`
 

@@ -51,8 +51,16 @@ async function visit(browser, url, register, state) {
     await page.waitForTimeout(settle);
     const cookies = await context.cookies();
     if (state !== 'before' && !cookies.some(({name}) => name === register.cookieName)) throw new Error(`${url}: the answer was not remembered`);
-    const kept = await page.evaluate(() => ['localStorage', 'sessionStorage'].flatMap(type => Object.keys(window[type]).map(name => ({name, type}))));
-    return {own: new URL(page.url()).hostname, hosts: [...hosts], stores: [...cookies.map(({name, domain}) => ({name, domain, type: 'cookie'})), ...kept]};
+    const own = new URL(page.url()).hostname;
+    // Frames of other companies store things too. A sandboxed frame has no storage to read; any other failure stops the scan.
+    const kept = await Promise.all(page.frames().map(frame => frame.evaluate(() => ['localStorage', 'sessionStorage'].flatMap(type => {
+      try {return Object.keys(window[type]).map(name => ({name, type, domain: location.hostname}))} catch (error) {
+        if (error.name === 'SecurityError') return [];
+        throw error;
+      }
+    })).catch(() => {throw new Error(`${url}: the frame ${frame.url()} could not be read, so the scan is not complete`)})));
+    const inFrames = kept.flat().map(({name, type, domain}) => ({name, type, domain: domain === own ? undefined : domain}));
+    return {own, hosts: [...hosts], stores: [...cookies.map(({name, domain}) => ({name, domain, type: 'cookie'})), ...inFrames]};
   } finally {
     await context.close();
   }

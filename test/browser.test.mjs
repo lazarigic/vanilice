@@ -179,6 +179,32 @@ for (const engine of [chromium, webkit]) describe(engine.name(), () => {
     await context.close();
   });
 
+  test('the signal turned on and off in an open page does not bring the yes back', async () => {
+    const {page, context} = await visit('/stay');
+    await banner(page).locator('.accept').click();
+    const signal = async value => {
+      await page.evaluate(on => {
+        Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => on, configurable: true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, value);
+      return page.evaluate(() => consent.granted('marketing'));
+    };
+    assert.deepEqual([await signal(true), await signal(false)], [false, false]);
+    assert.equal(await page.evaluate(() => consent.granted('analytics')), true);
+    await context.close();
+  });
+
+  test('an expired No asks again, and clears what another tab left', async () => {
+    const {page, context} = await visit('/stay');
+    await banner(page).locator('.reject').click();
+    await banner(page).waitFor({state: 'detached'});
+    await context.clearCookies();
+    await page.evaluate(() => {localStorage.setItem('source', 'ad'); document.dispatchEvent(new Event('visibilitychange'))});
+    await banner(page).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('source')), null);
+    await context.close();
+  });
+
   test('reset ends the permission and asks again', async () => {
     const {page, context} = await visit();
     await banner(page).locator('.accept').click();

@@ -33,6 +33,8 @@ test('mistakes that would mislead a visitor are refused', () => {
     'a star in the middle': [raw => raw.retired.push('_a*b'), /followed by one \*/],
     'a bare star': [raw => raw.retired.push('*'), /followed by one \*/],
     'a required category the browser signal turns off': [raw => {raw.categories[0].gpc = true}, /required category/],
+    'one name in two categories': [raw => raw.services[2].stores.push({...raw.services[1].stores[0], name: '_ga_X'}), /two categories/],
+    'a star with a path': [raw => {raw.services[1].stores[1].path = '/stats'}, /cannot have a path/],
     'no controller': [raw => delete raw.site.controller, /site\.controller/],
     'a term that is not a term': [raw => {raw.services[1].stores[0].lasts = {fortnights: 2}}, /lasts must be/],
     'a category nobody named': [raw => raw.categories.push({id: 'research'}), /categories\.research\.name is missing/],
@@ -121,6 +123,8 @@ test('a changed list needs a new revision, a typo does not', () => {
   assert.equal(state(raw => {raw.services[1].stores[0].lasts = {years: 3}}), 'changed');
   assert.equal(state(raw => {raw.services[1].provider = 'Someone else'}), 'changed');
   assert.equal(state(raw => {raw.categories[2].gpc = false}), 'changed');
+  assert.equal(state(raw => {raw.services[1].stores[0].path = '/stats'}), 'changed');
+  assert.equal(state(raw => {raw.services[1].stores[0].domain = 'example.com'}), 'changed');
   assert.equal(compareRevision(loadRegister(fixture()), fixture(), undefined).state, 'new');
   assert.ok(consentScope(loadRegister(fixture())));
 });

@@ -107,19 +107,34 @@ export function start(raw, options = {}) {
     else dialog.warn();
   }
 
+  const whenReady = run => document.body ? run() : document.addEventListener('DOMContentLoaded', run, {once: true});
+  const ask = () => {
+    if (banner && !leaving && askable().length) whenReady(() => {if (!readAnswer(register, document)) dialog.showBanner()});
+  };
+
+  function currentAnswer() {
+    const answer = readAnswer(register, document);
+    // A "yes" given before the browser signal was turned on does not come back when the signal is turned off.
+    const allowed = answer?.allowed.filter(id => askable().some(category => category.id === id));
+    if (!answer || allowed.length === answer.allowed.length) return answer;
+    const lowered = {...answer, allowed};
+    if (!writeAnswer(register, browser, lowered)) forgetAnswer(register, browser);
+    return lowered;
+  }
+
   // Another tab, an expired answer, deleted cookies or a changed browser signal: what is stored decides, not what this tab remembers.
   function reconcile() {
     if (leaving) return;
-    const answer = readAnswer(register, document);
+    const answer = currentAnswer();
     const next = grantedBy(register, answer, gpc());
     if (next.join() !== granted.join()) apply(next, false);
-    if (answer) dialog?.hideBanner();
+    // The other tab may have stored something in the meantime.
+    else clearStores(register, granted, browser);
+    if (answer) dialog.hideBanner();
+    else ask();
   }
 
-  const stored = readAnswer(register, document);
-  // A "yes" given before the browser signal was turned on does not come back when the signal is turned off.
-  const overruled = stored && stored.allowed.filter(id => askable().some(category => category.id === id));
-  if (stored && overruled.length < stored.allowed.length) writeAnswer(register, browser, {...stored, allowed: overruled});
+  const stored = currentAnswer();
   granted = grantedBy(register, stored, gpc());
   clearStores(register, granted, browser);
   if (stored) {
@@ -128,9 +143,8 @@ export function start(raw, options = {}) {
   }
   tagManager();
 
-  const whenReady = run => document.body ? run() : document.addEventListener('DOMContentLoaded', run, {once: true});
   dialog = createDialog({register, language, document, decide, askable, granted: () => granted, isLocked: category => locked(category, gpc())});
-  if (banner && !stored && askable().length) whenReady(() => {if (!readAnswer(register, document)) dialog.showBanner()});
+  if (!stored) ask();
 
   document.addEventListener('click', event => {
     const opener = event.target?.closest?.('[data-vanilice-open]');
@@ -150,8 +164,7 @@ export function start(raw, options = {}) {
     reset() {
       forgetAnswer(register, browser);
       channel?.postMessage('changed');
-      if (granted.length > required.length) apply(required, false);
-      if (!leaving && askable().length) whenReady(dialog.showBanner);
+      reconcile();
     },
   };
   return running;
