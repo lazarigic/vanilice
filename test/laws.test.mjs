@@ -7,7 +7,7 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {explain} from '../src/explain.js';
 import {changes, cut, lawsFor, newsOf, placeProblems, report, sharedIds, textOf} from '../src/laws.js';
-import {loadRegister} from '../src/register.js';
+import {loadRegister} from '../src/node.js';
 import {watch} from '../src/watch.js';
 import {fixture} from './fixture.js';
 

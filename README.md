@@ -8,26 +8,48 @@ all made from that file, so they cannot disagree.
 *Vanilice* are small Serbian cookies: two halves held together by jam. Here one half is the banner, the other is the
 policy, and the register is the jam.
 
-- The browser file has no dependencies and is about 10 KB compressed. You host it yourself.
+- The browser file has no dependencies and is 11.5 KB compressed. You host it yourself.
 - "Reject all" and "Accept all" look the same. Nothing is turned on in advance.
+- Scripts, videos and maps that you mark in your HTML wait for a yes. A waiting video leaves a note with a button.
+- Five themes, four places on the screen, and your own colours. [Try them on](https://lazarigic.github.io/vanilice/#look).
 - Google Consent Mode v2 is built in, and Tag Manager loads only when it may.
 - Global Privacy Control wins over "Accept all" where you say so.
 - When a visitor takes permission back, their cookies, localStorage and sessionStorage from your list are deleted.
-- English, Serbian Latin and Serbian Cyrillic are included. Other languages go in the register.
+- English is inside. Bulgarian, French, German, Italian, Serbian (Latin and Cyrillic) and Spanish are files of about 1 KB
+  that you add when you need them. Any other language goes in the register.
 - A scanner opens your live page and reports anything the register does not name.
 - A law watch reads the cookie and privacy rules of the countries you work in and reports what changed.
 
 Vanilice does not give legal advice. It shows and does what you wrote. Have a lawyer read the text.
 
-## Start
+## Start without npm
+
+1. Download `vanilice.js` from [the latest release](https://github.com/lazarigic/vanilice/releases/latest) and put it on
+   your site.
+2. Copy [examples/plain.html](examples/plain.html). It is a whole page: the register, a script that waits, a video that
+   waits, and the button that opens the settings again. Fill in your own names, addresses and services.
+3. Keep the start in `<head>`, before any other tag:
+
+```html
+<script src="/vanilice.js"></script>
+<script>
+  Vanilice.start(cookieRegister, {theme: 'auto'});
+</script>
+```
+
+The commands below (the policy, the checks, the law watch) need Node, but they can run on your own computer. The site
+itself needs only the file.
+
+## Start with npm
 
 ```bash
 npm install github:lazarigic/vanilice
 npx vanilice init      # writes vanilice.json, fill it in
 npx vanilice check
+npx vanilice freeze    # keeps a copy of the list, before it goes live
 ```
 
-Copy `node_modules/vanilice/dist/vanilice.js` to your site. On the page, in `<head>`, before any other tag:
+Copy `node_modules/vanilice/dist/vanilice.js` to your site and start it as above, or with Tag Manager:
 
 ```html
 <script src="/vanilice.js"></script>
@@ -57,6 +79,33 @@ Put a link in the footer, so the answer can be changed on every page:
 
 Remove the old Tag Manager snippet: Vanilice loads the container itself.
 
+## Scripts, videos and maps that wait
+
+Mark them with a category from your register:
+
+```html
+<script type="text/plain" data-vanilice="analytics" src="/counter.js" defer></script>
+<script type="text/plain" data-vanilice="analytics">count('visit');</script>
+<script type="text/plain" data-vanilice="analytics" data-type="module" src="/stats.js"></script>
+
+<iframe data-vanilice="media" data-src="https://video.example.com/embed/1" title="Our film" width="560" height="315"></iframe>
+```
+
+- `type="text/plain"` and `data-src` are what keeps the browser from loading them. Without these they load at once, and the
+  console says so.
+- Marked scripts run once, after the page is read and a yes is saved, in the order they stand in the page. Scripts with
+  `async` and modules written inside the page do not hold up the next one. Attributes such as `async`, `integrity`,
+  `crossorigin` and `nonce` are kept. For a module write `data-type="module"`. A script that waits for `DOMContentLoaded`
+  comes too late for it, and `document.write` does not work.
+- A frame leaves a note of the same size with a button. The button allows that one category for the whole site. If there was
+  no answer yet, the other categories count as refused.
+- What is added to the page later is found too.
+- An unknown category never runs. The console names it, and so does `vanilice scan`.
+- After a withdrawal the page reloads, because a script that runs cannot be stopped. With `reloadOnWithdrawal: false` only
+  frames are taken away.
+
+For videos and maps there are ready words under the category id `media`. Add `{"id": "media"}` to `categories`.
+
 ## The register
 
 See [examples/starter.json](examples/starter.json) for a whole one.
@@ -74,9 +123,41 @@ See [examples/starter.json](examples/starter.json) for a whole one.
 | `services[].beforeConsent` | what this service receives before an answer, if anything. It is printed in the policy |
 | `text` | your own words, or a new language |
 
+There are ready words for the category ids `necessary`, `preferences`, `analytics`, `marketing` and `media`. For another id
+write `name`, `short` and `description` in `text.<language>.categories`.
+
 A name is exact, or its beginning followed by one `*`: `_ga_*`. Add `path` or `domain` to a cookie that is not set for
 the whole site, otherwise it cannot be deleted from other pages. Such a cookie needs its exact name. One name may belong
 to one category only.
+
+## Languages
+
+| Code | Language | | Code | Language |
+|---|---|---|---|---|
+| `en` | English, inside the main file | | `fr` | French |
+| `bg` | Bulgarian | | `it` | Italian |
+| `de` | German | | `sr-Latn` | Serbian, Latin |
+| `es` | Spanish | | `sr-Cyrl` | Serbian, Cyrillic |
+
+Name the languages in the register, then load a file for each one except English, before `start`:
+
+```html
+<script src="/vanilice.js"></script>
+<script src="/vanilice.de.js"></script>
+```
+
+```js
+import {start} from 'vanilice';
+import de from 'vanilice/languages/de';
+
+start(register, {words: {de}});
+```
+
+The commands know all languages without this. If a file is missing, the register is not valid, so nothing optional runs and
+the console names the file.
+
+**The translations have not been read by a native speaker or a lawyer.** Read them before you use them, and change any
+sentence in `text`. Corrections are welcome.
 
 ## Commands
 
@@ -150,6 +231,9 @@ explanation there, use your own API key: a personal sign-in does not belong on a
 | Option | Default | |
 |---|---|---|
 | `language` | the page's `lang` | |
+| `theme` | `'light'` | `'light'`, `'dark'`, `'auto'` (as the visitor's system), `'vanilice'` or `'ink'` |
+| `position` | `'bottom'` | `'bottom'`, `'bottom-left'`, `'bottom-right'` or `'center'`. On a small screen it is always at the bottom |
+| `words` | none | languages other than English, with a bundler: `{de}` |
 | `banner` | `true` | `false` on the policy pages, so nothing covers the text |
 | `consentMode` | `true` | write Consent Mode commands to `dataLayer` |
 | `gtm` | none | `{id, load}`. `load: 'after-consent'` (default) or `'always'` |
@@ -165,11 +249,21 @@ companies do not follow Consent Mode by themselves: give each one a consent chec
 
 ## Look
 
+Choose a theme and a place in `start`. The page decides this, not the register, because the look is not part of what a
+visitor agrees to.
+
+```js
+Vanilice.start(cookieRegister, {theme: 'dark', position: 'bottom-right'});
+```
+
+Your own colours win over any theme. [The fitting room](https://lazarigic.github.io/vanilice/#look) writes this for you and
+says when a colour is hard to read:
+
 ```css
-#vanilice {
+:root {
   --vanilice-bg: #fffaf2;
   --vanilice-text: #2b2320;
-  --vanilice-accent: #8c1c2f;
+  --vanilice-accent: #8c1c2f;        /* both "Reject all" and "Accept all" */
   --vanilice-accent-text: #fff;
   --vanilice-line: #8a7b70;
   --vanilice-font: Georgia, serif;
@@ -178,13 +272,21 @@ companies do not follow Consent Mode by themselves: give each one a consent chec
   --vanilice-button-radius: 8px;
 }
 #vanilice::part(title) { letter-spacing: .02em; }
+.vanilice-embed::part(embed-text) { font-size: 15px; }
 ```
+
+In every theme the text and the words on both buttons have a contrast of at least 4.5:1, and a test keeps it so. With your
+own colours that is up to you. Please do not use `::part` to make one answer weaker than the other.
 
 ## What it cannot do
 
 - A page cannot delete HttpOnly cookies or cookies of other sites. The policy says so.
 - Safari keeps cookies written by a page for at most 7 days, so Safari visitors are asked again sooner.
-- It does not block scripts you put on the page yourself. Load them from `onDecision`.
+- It cannot hold a script or a frame that you did not mark. Mark it, or load it from `onDecision`.
+- It asks first everywhere. There is no opt-out mode for visitors from the United States.
+- It does not find out where a visitor is, so every visitor gets the same question.
+- One answer counts for one host name. `www.example.com` and `shop.example.com` ask separately.
+- It keeps no log of answers on a server. `onReceipt` gives you a record to send to your own.
 - There is no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.
 - The law watch reports changes in the sources it knows. It can miss a change, and it never changes your register.
 - It does not decide which law applies to you. `laws` is a place to start.
@@ -194,5 +296,7 @@ companies do not follow Consent Mode by themselves: give each one a consent chec
 ```bash
 npm install && npx playwright install chromium webkit && npm test
 ```
+
+What changed between versions is in [CHANGELOG.md](CHANGELOG.md), and why it is built this way in [docs/PLAN.md](docs/PLAN.md).
 
 MIT licence.

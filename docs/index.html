@@ -19,7 +19,8 @@
 <header class="box">
   <nav aria-label="Main">
     <a href="#try">Try it</a>
-    <a href="#laws">Law watch</a>
+    <a href="#look">Themes</a>
+    <a href="#laws">Laws</a>
     <a href="#start">Get started</a>
     <a class="github" href="https://github.com/lazarigic/vanilice">GitHub</a>
   </nav>
@@ -65,7 +66,7 @@
         <p class="label">The filling: your file</p>
         <label>Site <input name="name" value="Example Bakery" maxlength="30" autocomplete="off"></label>
         <label>_ga is kept for <select name="years"><option value="0">30 days</option><option value="1">1 year</option><option value="2" selected>2 years</option></select></label>
-        <label>Language <select name="language"><option value="en">English</option><option value="sr-Latn">Srpski</option><option value="sr-Cyrl">Српски</option></select></label>
+        <label>Language <select name="language"><option value="en">English</option><option value="bg">Български</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="sr-Latn">Srpski</option><option value="sr-Cyrl">Српски</option></select></label>
         <label class="check"><input type="checkbox" name="ads"> Meta Pixel</label>
       </form>
       <section class="half bottom" aria-label="The policy">
@@ -75,13 +76,57 @@
     </div>
   </section>
 
+  <section class="look" id="look">
+    <div class="intro">
+      <h2>Dress it as you like</h2>
+      <p>The themes are only a start. Change the theme, the place, the colours and the corners here, on the real banner, and copy the result to your site.</p>
+    </div>
+    <form id="wardrobe" aria-label="The look of the banner">
+      <fieldset class="chips"><legend>Theme</legend>
+        <label><input type="radio" name="theme" value="light" checked><span><i class="swatch light"></i>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span><i class="swatch dark"></i>Dark</span></label>
+        <label><input type="radio" name="theme" value="auto"><span><i class="swatch auto"></i>As the system</span></label>
+        <label><input type="radio" name="theme" value="vanilice"><span><i class="swatch vanilice"></i>Vanilice</span></label>
+        <label><input type="radio" name="theme" value="ink"><span><i class="swatch ink"></i>Ink</span></label>
+      </fieldset>
+      <fieldset class="chips"><legend>Place</legend>
+        <label><input type="radio" name="position" value="bottom" checked><span>Bottom</span></label>
+        <label><input type="radio" name="position" value="bottom-left"><span>Left corner</span></label>
+        <label><input type="radio" name="position" value="bottom-right"><span>Right corner</span></label>
+        <label><input type="radio" name="position" value="center"><span>Middle</span></label>
+      </fieldset>
+      <fieldset class="colours"><legend>Your own colours</legend>
+        <label><input type="color" name="accent" value="#8c1c2f"> Both buttons</label>
+        <label><input type="color" name="bg" value="#fffaf2"> Background</label>
+        <label><input type="color" name="text" value="#2b2320"> Text</label>
+        <label class="corners">Corners <input type="range" name="radius" min="0" max="28" value="14"></label>
+      </fieldset>
+      <p id="contrast" role="status"></p>
+    </form>
+    <div class="fitting">
+      <div class="window">
+        <div class="page" aria-hidden="true"><strong>Example Bakery</strong><p>Fresh vanilice every morning.</p><div class="tray"><i></i><i></i><i></i></div><p>Open from 7 until the last one is gone.</p></div>
+        <div id="stage"></div>
+      </div>
+      <p id="look-said" role="status">“Reject all” and “Accept all” always share one look, so neither pushes the visitor.</p>
+    </div>
+    <div class="result">
+      <h3>Your settings</h3>
+      <div class="code"><button type="button" data-copy="look-js">Copy</button><pre tabindex="0"><code id="look-js"></code></pre></div>
+      <div class="code" id="look-own" hidden><button type="button" data-copy="look-css">Copy</button><pre tabindex="0"><code id="look-css"></code></pre></div>
+      <p>For anything else, every part of the banner has a name that your own CSS can reach: <code>#vanilice::part(title)</code>.</p>
+    </div>
+  </section>
+
   <section class="inside">
     <div class="intro">
       <h2>What is inside</h2>
       <ul class="points">
         <li><strong>Asks fairly.</strong> “Reject all” and “Accept all” look the same, and nothing is on until the visitor turns it on.</li>
+        <li><strong>Holds scripts, videos and maps.</strong> Mark them in your HTML with a category. They load after a yes, and a video leaves a note with a button in its place.</li>
         <li><strong>Keeps Google waiting.</strong> Consent Mode v2 is built in. Tag Manager loads only after a yes, unless you decide otherwise.</li>
         <li><strong>Listens to the browser.</strong> Global Privacy Control wins over “Accept all” for the categories you choose.</li>
+        <li><strong>Works without a mouse.</strong> The question is the first thing the keyboard and a screen reader meet, buttons are large, and the page stays free to read and scroll.</li>
         <li><strong>Cleans up.</strong> When a visitor takes permission back, the cookies and storage from your list that a page can reach are deleted.</li>
         <li><strong>Checks your live page.</strong> A scanner opens your site like a visitor and names what is missing from your file.</li>
       </ul>
@@ -89,11 +134,12 @@
     <table class="facts">
       <caption>Vanilice facts</caption>
       <tbody>
-        <tr><th scope="row">Weight, compressed</th><td>about 10 KB</td></tr>
+        <tr><th scope="row">Weight, compressed</th><td>11.5 KB</td></tr>
         <tr><th scope="row">Other packages in the browser</th><td>0</td></tr>
         <tr><th scope="row">Requests to our servers</th><td>0</td></tr>
         <tr><th scope="row">Boxes ticked in advance</th><td>0</td></tr>
-        <tr><th scope="row">Languages included</th><td>English, Serbian in two alphabets</td></tr>
+        <tr><th scope="row">Themes, and your own colours</th><td>5</td></tr>
+        <tr><th scope="row">Languages, 1 KB for each you add</th><td>7, Serbian in two alphabets</td></tr>
         <tr><th scope="row">Price</th><td>free, MIT licence</td></tr>
       </tbody>
     </table>
@@ -138,28 +184,69 @@ Look at: rememberDays
 
   <section class="start" id="start">
     <h2>Get started</h2>
-    <p>You need Node 20 or newer.</p>
-    <div class="code"><button type="button" data-copy="install">Copy</button><pre tabindex="0"><code id="install">npm install github:lazarigic/vanilice
+    <div class="ways">
+      <div>
+        <h3>On a plain page, without npm</h3>
+        <p>Download <code>vanilice.js</code> from <a href="https://github.com/lazarigic/vanilice/releases/latest">the latest release</a>, put it next to your page, and start it in <code>&lt;head&gt;</code>, before any other tag:</p>
+        <div class="code"><button type="button" data-copy="page">Copy</button><pre tabindex="0"><code id="page">&lt;script src="/vanilice.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  Vanilice.start(cookieRegister, {theme: 'auto'});
+&lt;/script&gt;</code></pre></div>
+        <p><code>cookieRegister</code> is your list of what the site stores. <a href="https://github.com/lazarigic/vanilice/blob/main/examples/plain.html">This whole page</a> has one to copy and fill in.</p>
+      </div>
+      <div>
+        <h3>With npm, and with the commands</h3>
+        <p>You need Node 20 or newer. This also gives you the policy, the scanner and the law watch:</p>
+        <div class="code"><button type="button" data-copy="install">Copy</button><pre tabindex="0"><code id="install">npm install github:lazarigic/vanilice
 npx vanilice init     # writes vanilice.json, fill it in
 npx vanilice check    # says what is missing
+npx vanilice freeze   # keeps a copy of the list
+npx vanilice policy --out policy
 npx vanilice laws     # which laws to look at
 npx vanilice watch    # what changed in them</code></pre></div>
-    <p>Then put it on the page, before any other tag:</p>
-    <div class="code"><button type="button" data-copy="page">Copy</button><pre tabindex="0"><code id="page">&lt;script src="/vanilice.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  Vanilice.start(cookieRegister, {gtm: {id: 'GTM-XXXXXXX'}});
-&lt;/script&gt;</code></pre></div>
+      </div>
+    </div>
+    <h3>Then mark what has to wait</h3>
+    <div class="code tall"><button type="button" data-copy="marked">Copy</button><pre tabindex="0"><code id="marked">&lt;script type="text/plain" data-vanilice="analytics" src="/counter.js"&gt;&lt;/script&gt;
+&lt;iframe data-vanilice="media" title="Our film"
+  data-src="https://video.example.com/embed/1"&gt;&lt;/iframe&gt;
+
+&lt;button type="button" data-vanilice-open&gt;Your privacy choices&lt;/button&gt;</code></pre></div>
+    <h3>Settings you will meet first</h3>
+    <dl class="settings">
+      <div><dt><code>theme</code></dt><dd>light, dark, auto, vanilice or ink</dd></div>
+      <div><dt><code>position</code></dt><dd>bottom, bottom-left, bottom-right or center</dd></div>
+      <div><dt><code>gtm</code></dt><dd>your Tag Manager container, loaded after a yes</dd></div>
+      <div><dt><code>onDecision</code></dt><dd>your own code, told what is allowed now</dd></div>
+      <div><dt><code>onReceipt</code></dt><dd>a small record of each answer, for your own log</dd></div>
+      <div><dt><code>banner: false</code></dt><dd>for the policy page, so nothing covers the text</dd></div>
+    </dl>
     <p><a href="https://github.com/lazarigic/vanilice#readme">Read the whole guide on GitHub</a></p>
   </section>
 
   <section class="limits">
-    <h2>What it does not do</h2>
-    <ul>
-      <li>It does not make a site legal by itself. It shows and does what you wrote.</li>
-      <li>It has no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.</li>
-      <li>It does not block scripts that you put on the page outside of it.</li>
-      <li>The law watch has sources for the EU, Bulgaria, Serbia and the United States. Others can be added.</li>
-    </ul>
+    <h2>What it does for the law, and what it does not</h2>
+    <div class="ways">
+      <div>
+        <h3>It does</h3>
+        <ul>
+          <li>It asks first, everywhere, and holds what you marked until the visitor says yes.</li>
+          <li>It lets the visitor say no as easily as yes, and change the answer on any page.</li>
+          <li>It names every service on your list, with its purpose and term, in the settings and in the policy.</li>
+          <li>It asks again when you give your list a new revision, and <code>freeze</code> keeps a copy of every list you asked about.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It does not</h3>
+        <ul>
+          <li>It does not make a site legal by itself. It shows and does what you wrote, so have a lawyer read the text.</li>
+          <li>It cannot hold a script or a frame that you did not mark.</li>
+          <li>It has no softer mode for visitors from the United States, and does not look up where a visitor is.</li>
+          <li>It has no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.</li>
+          <li>The translations have not been read by a native speaker or a lawyer yet.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 </main>
 

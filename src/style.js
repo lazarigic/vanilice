@@ -1,11 +1,9 @@
-// Change the look from the page: #vanilice { --vanilice-accent: #7a2e2e } or #vanilice::part(title) { … }
-export const css = `
-:host {
-  --bg: var(--vanilice-bg, #fffaf2); --text: var(--vanilice-text, #2b2320); --accent: var(--vanilice-accent, #8c1c2f);
-  --accent-text: var(--vanilice-accent-text, #fff); --line: var(--vanilice-line, #8a7b70); --radius: var(--vanilice-radius, 14px);
-  --button-radius: var(--vanilice-button-radius, 8px);
-  position: absolute; top: 0; left: 0; color: var(--text); font: 400 16px/1.5 var(--vanilice-font, system-ui, sans-serif); text-align: start;
-}
+import {themeCss} from './themes.js';
+
+// Change the look from the page: :root { --vanilice-accent: #7a2e2e } or #vanilice::part(title) { … }
+export const css = themeCss + `
+:host { color: var(--text); font: 400 16px/1.5 var(--vanilice-font, system-ui, sans-serif); text-align: start; }
+:host(:not(.vanilice-embed)) { position: absolute; top: 0; left: 0; }
 * { box-sizing: border-box; }
 p, ul, h2 { margin: 0; }
 .banner, .dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); box-shadow: 0 10px 36px rgb(0 0 0 / .22); }
@@ -13,6 +11,11 @@ p, ul, h2 { margin: 0; }
   position: fixed; z-index: var(--vanilice-z, 2147483000); inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0; margin-inline: auto;
   width: min(720px, 100% - 32px); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px;
 }
+:host([data-position=bottom-left]) .banner { width: min(430px, 100% - 32px); margin-inline: 16px auto; }
+:host([data-position=bottom-right]) .banner { width: min(430px, 100% - 32px); margin-inline: auto 16px; }
+/* On a small screen the middle would cover what is read, so there it stays at the bottom. */
+@media (min-width: 700px) and (min-height: 600px) { :host([data-position=center]) .banner { inset: 0; width: min(500px, 100% - 32px); height: fit-content; margin: auto; } }
+.embed { display: grid; align-content: safe center; min-height: inherit; height: 100%; padding: 20px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); }
 .title, h2 { font-family: var(--vanilice-heading-font, inherit); font-weight: 700; line-height: 1.25; }
 .title { margin-bottom: 6px; font-size: 20px; }
 h2 { font-size: 24px; }
@@ -50,5 +53,5 @@ li { margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) { input::after { transition: left .15s ease-out; } }
 @media (forced-colors: active) { input:checked { background: Highlight; } }
 @media print { :host { display: none; } }
-@media (max-width: 480px) { .banner { padding: 16px; } .buttons { gap: 8px; } .banner .buttons .settings, .dialog .buttons .save { flex-basis: 100%; } }
+@media (max-width: 480px) { .banner { padding: 16px; } .buttons { gap: 8px; } .buttons button { flex-basis: 110px; padding-inline: 10px; } .banner .buttons .settings, .dialog .buttons .save { flex-basis: 100%; } }
 `;

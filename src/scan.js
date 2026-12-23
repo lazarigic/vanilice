@@ -2,7 +2,7 @@ import {hostMatches, matches} from './register.js';
 
 /**
  * Compares what one visit left behind with the register. `granted` is what was allowed in that visit.
- * found: {stores: [{name, type, domain}], hosts: [name], own: the site's own host}
+ * found: {stores: [{name, type, domain}], hosts: [name], own: the site's own host, marked: [category in data-vanilice]}
  */
 export function compare(register, granted, found) {
   const allowed = service => granted.includes(service.category);
@@ -25,6 +25,8 @@ export function compare(register, granted, found) {
     // `beforeConsent` covers contact with the host, described in the policy. It never covers storing something.
     else if (!named.some(service => allowed(service) || service.beforeConsent)) problems.push({kind: 'contacted without permission', what: `host ${host}`, service: named[0].id});
   }
+  // A script or a frame that waits for a category nobody listed would wait for ever.
+  for (const id of new Set(found.marked)) if (!register.categories.some(category => category.id === id)) problems.push({kind: 'not in the register', what: `category in data-vanilice="${id}"`});
   return {problems, seen};
 }
 
@@ -60,7 +62,8 @@ async function visit(browser, url, register, state) {
       }
     })).catch(() => {throw new Error(`${url}: the frame ${frame.url()} could not be read, so the scan is not complete`)})));
     const inFrames = kept.flat().map(({name, type, domain}) => ({name, type, domain: domain === own ? undefined : domain}));
-    return {own, hosts: [...hosts], stores: [...cookies.map(({name, domain}) => ({name, domain, type: 'cookie'})), ...inFrames]};
+    const marked = await page.locator('[data-vanilice]').evaluateAll(all => all.map(element => element.dataset.vanilice));
+    return {own, marked, hosts: [...hosts], stores: [...cookies.map(({name, domain}) => ({name, domain, type: 'cookie'})), ...inFrames]};
   } finally {
     await context.close();
   }

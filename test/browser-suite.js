@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {after, before, beforeEach, describe, test} from 'node:test';
-import {chromium, webkit} from 'playwright';
+import {webkit} from 'playwright';
 import {banner, dialog, register, serve, visitor} from './browser-kit.js';
 import {fixture} from './fixture.js';
 
@@ -8,7 +8,8 @@ const denied = {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data:
 const layer = page => page.evaluate(() => Array.from(window.dataLayer || [], entry => entry.length ? Array.from(entry) : entry.event));
 const names = async context => (await context.cookies()).map(({name}) => name).sort();
 
-for (const engine of [chromium, webkit]) describe(engine.name(), () => {
+/** The same tests for each browser engine, in a file of their own, so they run side by side. */
+export const browserSuite = engine => describe(engine.name(), () => {
   let browser, site;
   before(async () => {[browser, site] = await Promise.all([engine.launch(), serve()])});
   after(async () => {site.close(); await browser.close()});

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {consentScope, hostMatches, lasting, loadRegister, matches, safeUrl} from '../src/register.js';
+import {languages as words} from '../src/languages/index.js';
+import {toCyrillic} from '../src/languages/sr-Cyrl.js';
+import {consentScope, hostMatches, lasting, loadRegister, matches, safeUrl} from '../src/node.js';
+import {loadRegister as loadInBrowser} from '../src/register.js';
 import {compareRevision, snapshot} from '../src/revisions.js';
 import {compare} from '../src/scan.js';
 import {policyData, policyHtml} from '../src/policy.js';
-import {toCyrillic, words} from '../src/words.js';
 import {grantedBy, readAnswer} from '../src/answer.js';
 import {fixture} from './fixture.js';
 
@@ -65,11 +67,23 @@ test('names, hosts and addresses', () => {
 test('words are complete and Cyrillic is written correctly', () => {
   assert.equal(toCyrillic('Ljubav, Njegoš, džep, {name} i Global Privacy Control'), 'Љубав, Његош, џеп, {name} и Global Privacy Control');
   const shape = (value, path = '') => typeof value === 'string' ? [path + ' ' + (value.match(/\{\w+\}/g) ?? []).sort().join()] : Object.keys(value).sort().flatMap(key => shape(value[key], path + '/' + key));
-  for (const language of ['sr-Latn', 'sr-Cyrl']) assert.deepEqual(shape(words[language]), shape(words.en), language);
+  for (const language of Object.keys(words)) assert.deepEqual(shape(words[language]), shape(words.en), language);
   assert.doesNotMatch(JSON.stringify(Object.values(words['sr-Cyrl']).filter(value => typeof value === 'string')).replace(/\{\w+\}|Global Privacy Control|\\n/g, ''), /[a-z]/i);
   assert.equal(lasting({days: 730}, 'en', words.en), '2 years');
   assert.equal(lasting({days: 30}, 'sr-Latn', words['sr-Latn']), '30 dana');
   assert.equal(lasting({days: 1}, 'sr-Cyrl', words['sr-Cyrl']), '1 дан');
+});
+
+test('every language makes a whole register, and a language that was not loaded is named once', () => {
+  const starter = JSON.parse(readFileSync(new URL('../examples/starter.json', import.meta.url), 'utf8').replaceAll('"en"', '"xx"'));
+  for (const language of Object.keys(words)) {
+    const register = loadRegister(JSON.parse(JSON.stringify(starter).replaceAll('"xx"', JSON.stringify(language))));
+    assert.match(policyHtml(register, language), /data-vanilice-open/);
+    assert.notEqual(words[language].accept, words[language].reject);
+    assert.ok(lasting({days: 180}, language, words[language]).length > 4);
+  }
+  assert.throws(() => loadInBrowser(fixture()), ({problems}) => problems.length === 1 && /no words for "sr-Latn": load the file vanilice\.sr-Latn\.js/.test(problems[0]));
+  loadInBrowser(fixture({languages: ['en']}));
 });
 
 test('the browser signal wins over a yes', () => {
@@ -137,6 +151,7 @@ test('the scanner tells unknown from not allowed', () => {
   assert.deepEqual(kinds(['necessary']), ['stored without permission: cookie _ga (.shop.example)', 'not in the register: cookie mystery (x.example)',
     'contacted without permission: host www.googletagmanager.com', 'not in the register: host spy.example']);
   assert.deepEqual(kinds(['necessary', 'analytics']), ['not in the register: cookie mystery (x.example)', 'not in the register: host spy.example']);
+  assert.deepEqual(compare(register, ['necessary'], {own: 'shop.example', hosts: [], stores: [], marked: ['analytics', 'stats', 'stats']}).problems.map(({what}) => what), ['category in data-vanilice="stats"']);
   const early = fixture();
   early.services[1].beforeConsent = {en: 'x', 'sr-Latn': 'x'};
   assert.deepEqual(compare(loadRegister(early), ['necessary'], found).problems.map(({kind}) => kind), ['stored without permission', 'not in the register', 'not in the register'], 'beforeConsent allows contact, never storage');

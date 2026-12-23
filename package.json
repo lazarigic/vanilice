@@ -1,6 +1,6 @@
 {
   "name": "vanilice",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "One file lists your cookies. The consent banner, the cookie policy and the checks are made from it.",
   "license": "MIT",
   "type": "module",
@@ -9,13 +9,14 @@
   "exports": {
     ".": {"types": "./src/vanilice.d.ts", "default": "./dist/vanilice.mjs"},
     "./policy": "./src/policy.js",
-    "./register": "./src/register.js",
+    "./register": "./src/node.js",
+    "./languages/*": {"types": "./src/language.d.ts", "default": "./dist/vanilice.*.mjs"},
     "./dist/*": "./dist/*"
   },
   "files": ["bin", "dist", "laws", "src", "examples/starter.json"],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node --test --test-concurrency=4 test/*.test.mjs",
+    "test": "node build.mjs && node --test --test-concurrency=6 --test-timeout=60000 test/*.test.mjs",
     "prepare": "node build.mjs"
   },
   "keywords": ["cookie", "consent", "gdpr", "eprivacy", "consent-mode", "gpc", "banner", "cookie-policy"],

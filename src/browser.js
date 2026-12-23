@@ -1,7 +1,10 @@
 import {forgetAnswer, grantedBy, locked, readAnswer, writeAnswer} from './answer.js';
 import {clearStores} from './clear.js';
 import {createDialog} from './dialog.js';
+import {createMarkup} from './markup.js';
 import {loadRegister, signals} from './register.js';
+import {positions, themeNames} from './themes.js';
+import {builtIn} from './words.js';
 
 const inert = {granted: () => false, open() {}, reset() {}, language: undefined};
 let running;
@@ -46,10 +49,19 @@ export function start(raw, options = {}) {
   google?.initial();
 
   let register;
-  try {register = loadRegister(raw)} catch (error) {
+  // A file like vanilice.de.js leaves its words in VaniliceWords. A bundler hands them over in `words`.
+  try {register = loadRegister(raw, {...builtIn, ...browser.VaniliceWords, ...options.words})} catch (error) {
     console.error('Vanilice: ' + error.message);
     return inert;
   }
+  // A wrong look must not stop the question, so it falls back to the usual one.
+  const known = (setting, names) => {
+    const value = options[setting];
+    if (value === undefined || names.includes(value)) return value;
+    console.error(`Vanilice: ${setting} "${value}" is not one of: ${names.join(', ')}`);
+  };
+  const theme = known('theme', themeNames);
+  const position = known('position', positions);
   const {languages} = register;
   const wanted = options.language ?? document.documentElement.lang;
   const language = languages.find(tag => tag === wanted) ?? languages.find(tag => wanted.toLowerCase().startsWith(tag.toLowerCase() + '-'))
@@ -61,7 +73,8 @@ export function start(raw, options = {}) {
   let granted = required;
   let gtmLoaded = false;
   let leaving = false;
-  let dialog;
+  let watching = false;
+  let dialog, markup;
   const call = (handler, value) => {
     try {handler?.(value)} catch (error) {console.error('Vanilice: a handler failed', error)}
   };
@@ -76,10 +89,18 @@ export function start(raw, options = {}) {
     // A script that already runs cannot be taken back, only left behind with the page.
     if (withdrawn.length && reloadOnWithdrawal) {
       leaving = true;
+      // A frame can be taken back, and the visitor may cancel the reload when the page asks about unsaved work.
+      markup.revoke();
       browser.location.reload();
+      setTimeout(() => {
+        leaving = false;
+        reconcile();
+        if (watching) markup.refresh();
+      }, 5000);
       return;
     }
     tagManager();
+    if (watching) markup.refresh();
   }
   function tagManager() {
     if (gtmLoaded || !gtm?.id || leaving) return;
@@ -143,7 +164,19 @@ export function start(raw, options = {}) {
   }
   tagManager();
 
-  dialog = createDialog({register, language, document, decide, askable, granted: () => granted, isLocked: category => locked(category, gpc())});
+  const isLocked = category => locked(category, gpc());
+  dialog = createDialog({register, language, document, decide, askable, granted: () => granted, isLocked, theme, position});
+  markup = createMarkup({register, language, document, theme, isLocked, settings: dialog.open, paused: () => leaving,
+    // Asked at the moment of loading, so an answer that ended a second ago in another tab counts.
+    isOn: id => granted.includes(id) && grantedBy(register, readAnswer(register, document), gpc()).includes(id),
+    allow: id => decide([...currentAnswer()?.allowed ?? [], id], 'embed')});
+  // Not before the whole page is read: half of an inline script must never run.
+  const watchMarkup = () => {
+    watching = true;
+    markup.watch();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchMarkup, {once: true});
+  else watchMarkup();
   if (!stored) ask();
 
   document.addEventListener('click', event => {

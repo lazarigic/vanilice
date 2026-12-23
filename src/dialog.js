@@ -1,22 +1,13 @@
 import {lasting, safeUrl} from './register.js';
 import {fill} from './words.js';
-import {css} from './style.js';
+import {dress, maker} from './dom.js';
 
 /** The banner and the settings, in a shadow root so the page's styles and ours leave each other alone. Text is only ever set as text. */
-export function createDialog({register, language, document, decide, askable, granted, isLocked}) {
+export function createDialog({register, language, document, decide, askable, granted, isLocked, theme, position}) {
   const text = register.text[language];
   let root, banner, dialog, warning;
 
-  function make(tag, {part, ...properties} = {}, ...children) {
-    const element = document.createElement(tag);
-    if (part) element.setAttribute('part', part);
-    for (const [name, value] of Object.entries(properties)) {
-      if (name in element) element[name] = value;
-      else element.setAttribute(name, value);
-    }
-    element.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
-    return element;
-  }
+  const make = maker(document);
   const button = (label, part, onclick) => make('button', {type: 'button', part: 'button ' + part, className: part, onclick}, label);
   const link = (href, label) => safeUrl(href) && make('a', {href, part: 'link'}, label);
   const policies = () => make('p', {part: 'links', className: 'links'}, link(register.site.policyUrl[language], text.cookiePolicy), ' ', link(register.site.privacyUrl[language], text.privacyPolicy));
@@ -24,12 +15,8 @@ export function createDialog({register, language, document, decide, askable, gra
   function mount() {
     if (root) return;
     const host = make('div', {id: 'vanilice', lang: language});
-    root = host.attachShadow({mode: 'open'});
-    try {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(css);
-      root.adoptedStyleSheets = [sheet];
-    } catch {root.append(make('style', {}, css))}
+    if (position) host.dataset.position = position;
+    root = dress(host, make, theme);
     // First on the page, so the keyboard and screen readers meet the question before the content.
     document.body.prepend(host);
   }

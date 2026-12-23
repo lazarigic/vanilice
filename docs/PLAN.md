@@ -1,24 +1,30 @@
-# Vanilice: plan for 0.1
+# Vanilice: how it is built, and why
 
 Vanilice are small Serbian cookies: two halves held together by jam. Here the halves are the consent banner and the
 cookie policy, and the jam is one register file that both are made from.
 
 ## Why
 
-We run four sites with a hosted consent platform on its free plan. It ignores colour settings, serves one language,
-rewrites inline styles with `!important`, pauses past a page-view quota, and its policy text is separate from what the
-site really does. One site even needs a patch because the platform reports `ad_storage=granted` after Reject.
-A hosted platform still offers things we do not need: IAB TCF (only for publishers who show ads through it),
-a clause library, geo-targeting, native mobile SDKs.
+On many sites the banner, the cookie policy and the code are three separate things. One is changed and the others are not,
+and then the policy no longer says what the site does. Here all three come from one file, and a scanner compares that file
+with the live page.
 
-## What the four sites need
+A hosted consent platform is a good choice for a publisher who needs IAB TCF, for a large team, or for someone who wants a
+library of ready legal clauses. Vanilice is for a smaller site that prefers to:
 
-| Shape | Loading | Purposes | Languages | Notes |
-|---|---|---|---|---|
-| A. Static HTML shop, US buyers | plain `<script>`, tags load only after consent | analytics, marketing | en | GPC must win for marketing even over "Accept all"; "Your privacy choices" link; reload on withdrawal; policy pages show no banner |
-| B. React app | ES module | analytics | sr-Cyrl | must tell a stored answer from a new one; own localStorage keys are also under consent |
-| C. Astro site, tags load at once | inline in `<head>`, Google Consent Mode "advanced" | analytics, marketing | sr-Latn | default denied must be on dataLayer before GTM |
-| D. Astro site | same as C | analytics | en and sr-Latn per page | language comes from the page |
+- host the banner itself, without an account, a page-view limit or another company in the request
+- keep the list of cookies in version control, next to the code
+- have a look and words it can change completely
+- know that "no" is as easy as "yes", in every theme
+
+## Kinds of sites it has to work on
+
+| Site | How it loads | What it needs |
+|---|---|---|
+| Static HTML, tags after consent | plain `<script>` | markup that waits, GPC that wins over "Accept all", a policy page without a banner |
+| Single-page app | ES module | telling a remembered answer from a new one, own localStorage keys under consent, markup that is added later |
+| Tag Manager loads at once (Consent Mode "advanced") | inline in `<head>` | everything denied in `dataLayer` before the container loads |
+| More than one language | any of these | the language follows the page's `lang`, and only the languages in use are loaded |
 
 ## Decision: our own small dialog, not a wrapper around `vanilla-cookieconsent`
 
@@ -38,7 +44,7 @@ banner.
 Vanilice therefore has: one register for banner, policy, clearing and scanning; a policy generator; Consent Mode v2;
 GPC that wins; clearing of all three kinds of storage; a scanner; saved revisions.
 
-Non-goals for 0.1: IAB TCF, geo-targeting, legal advice, a hosted service, a visual editor, mobile SDKs.
+Non-goals: IAB TCF, geo-targeting, legal advice, a hosted service, mobile SDKs.
 
 ## The register: `vanilice.json`
 
@@ -74,8 +80,9 @@ Plain JSON so any language can read it. No code in it.
 - Consent Mode signals never mentioned by a category stay `denied` in every update. `security_storage` is granted.
 - A change of services, hosts, stores, terms or categories needs a new `revision`. `vanilice check` compares with the saved one.
 - `retired` names are deleted on start (the old platform's cookies). They may not match a name the register still uses.
-- Built-in words: en, sr-Latn, sr-Cyrl. `text` overrides any of them or adds a language. A language with missing words
-  is a validation error, not an English fallback.
+- `text` overrides any built-in word or adds a language. A language with missing words is a validation error, not an
+  English fallback.
+- The look is not in the register. It is not part of what a visitor agrees to, and one site can use two looks.
 
 ## In the browser
 
@@ -88,6 +95,23 @@ default, read the answer, clear what is not allowed, Consent Mode update, `onDec
 - Tabs hear about a new answer at once through BroadcastChannel, and check again every minute and when shown.
 - If the register is not valid, everything stays denied and Tag Manager is not loaded.
 - Text is set as text, never as HTML. Links are checked. Styles live in a shadow root and work with a strict CSP.
+
+### Markup that waits
+
+- A marked script is inert for the browser (`type="text/plain"`), and a marked frame has no `src`. If Vanilice does not load
+  or the register is broken, they stay that way.
+- Nothing runs before the page is read, because half of an inline script must never run. The next script is looked up again
+  each time, so an answer that changes while a file loads is respected, and the order of the page is kept.
+- The marked script stays where it is and a copy runs once. A page that manages its own elements still finds the original.
+- A frame that loses permission is emptied before the reload, because a visitor can cancel a reload.
+- The button on a waiting frame is an answer like any other: it is saved, it gives a receipt, and it is refused where the
+  browser signal forbids it.
+
+### Themes and languages
+
+- A theme is a list of values for the same variables. One rule draws both answers, so no theme can make them differ.
+- `center` has no curtain over the page and is not modal: the page can be read before an answer.
+- Every language except English is a file of its own that only holds words.
 
 ## Policy: `vanilice policy`
 
@@ -109,14 +133,14 @@ It never prints cookie values.
 ## Receipts
 
 `onReceipt` gives the site a small record of each new answer: a random id, time, revision, language, what was granted
-and refused, whether the GPC signal was on. A public endpoint that writes to disk needs its own protection, so 0.1 has
-no server for it.
+and refused, whether the GPC signal was on. A public endpoint that writes to disk needs its own protection, so there is
+no server for it here.
 
-## Moving a site over
+## Moving a site from another tool
 
-Register, `vanilice check`, scan the live site, theme, replace the loader, keep the site's own event code behind
-`onDecision`. Old answers are not carried over: visitors are asked once more, since the text they agreed to changes.
-Export the old platform's consent log first. Order: A, B, C, D, each with its owner's yes.
+Write the register, run `vanilice check`, scan the live site, choose a look, replace the old loader, and mark the scripts and
+frames or move them behind `onDecision`. Old answers are not carried over: visitors are asked once more, since the text
+they agreed to changes. Export the old tool's log of answers first, and put its cookies in `retired`.
 
 ## Law watch
 

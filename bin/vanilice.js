@@ -6,7 +6,7 @@ import {parseArgs} from 'node:util';
 import {programs} from '../src/explain.js';
 import {lawsFor, placeProblems} from '../src/laws.js';
 import {policyData, policyHtml} from '../src/policy.js';
-import {loadRegister} from '../src/register.js';
+import {loadRegister} from '../src/node.js';
 import {compareRevision, snapshot} from '../src/revisions.js';
 import {scan} from '../src/scan.js';
 import {watch} from '../src/watch.js';

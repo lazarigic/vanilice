@@ -1,4 +1,4 @@
-import {wordKeys, words} from './words.js';
+import {builtIn, wordKeys} from './words.js';
 
 export const signals = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization', 'functionality_storage', 'personalization_storage'];
 const storeTypes = ['cookie', 'localStorage', 'sessionStorage'];
@@ -32,8 +32,8 @@ const overlap = (a, b) => matches(a, b.replace(/\*$/, '')) || matches(b, a.repla
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = value => typeof value === 'string' && value.trim() !== '';
 
-/** Checks the register and returns it with every default filled in. Throws a RegisterError that lists all problems at once. */
-export function loadRegister(raw) {
+/** Checks the register and returns it with every default filled in. Throws a RegisterError that lists all problems at once. `words` holds the languages that are at hand. */
+export function loadRegister(raw, words = builtIn) {
   const problems = [];
   const need = (ok, message) => {if (!ok) problems.push(message); return ok};
   if (!isObject(raw)) throw new RegisterError(['it must be an object']);
@@ -72,13 +72,18 @@ export function loadRegister(raw) {
   const pattern = (value, where) => need(isText(value) && /^[^\s;=,*]+\*?$/.test(value), `${where}: "${value}" must be a name, or its beginning followed by one *`);
 
   const text = {};
+  const wordless = [];
   need(raw.text === undefined || isObject(raw.text), 'text must be an object');
   for (const language of Object.keys(isObject(raw.text) ? raw.text : {})) need(languages.includes(language), `text.${language}: the language is not in languages`);
   for (const language of languages) {
     const own = isObject(raw.text?.[language]) ? raw.text[language] : {};
+    if (!words[language] && !isObject(raw.text?.[language])) {
+      need(false, `there are no words for "${language}": load the file vanilice.${language}.js if there is one, or write them in text.${language}`);
+      wordless.push(language);
+    }
     known(own, [...wordKeys, 'categories'], `text.${language}`);
     text[language] = {...words[language], ...own, categories: {...words[language]?.categories, ...own.categories}};
-    for (const key of wordKeys) need(isText(text[language][key]), `text.${language}.${key} is missing`);
+    if (!wordless.includes(language)) for (const key of wordKeys) need(isText(text[language][key]), `text.${language}.${key} is missing`);
   }
 
   const categories = list(raw.categories, 'categories').filter(isObject).map(category => {
@@ -90,6 +95,7 @@ export function loadRegister(raw) {
     for (const flag of ['required', 'gpc']) need(category[flag] === undefined || typeof category[flag] === 'boolean', `${where}.${flag} must be true or false`);
     need(!(category.required && category.gpc), `${where}: a required category cannot be turned off by the browser signal`);
     for (const language of languages) {
+      if (wordless.includes(language)) continue;
       const own = text[language].categories[category.id];
       for (const key of ['name', 'short', 'description']) need(isText(own?.[key]), `text.${language}.categories.${category.id}.${key} is missing`);
     }

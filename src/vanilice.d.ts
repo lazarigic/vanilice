@@ -11,7 +11,8 @@ export interface Receipt {
   at: string;
   revision: number;
   language: string;
-  action: 'accept-all' | 'reject-all' | 'choose';
+  /** 'embed' is the button on a frame that waits for permission. */
+  action: 'accept-all' | 'reject-all' | 'choose' | 'embed';
   gpc: boolean;
   granted: string[];
   refused: string[];
@@ -23,6 +24,11 @@ export interface Options {
   banner?: boolean;
   /** Write Google Consent Mode v2 commands to dataLayer. Default true. */
   consentMode?: boolean;
+  /** 'light' is the default. 'auto' is light or dark, as the visitor's system says. */
+  theme?: 'light' | 'dark' | 'auto' | 'vanilice' | 'ink';
+  position?: 'bottom' | 'bottom-left' | 'bottom-right' | 'center';
+  /** Languages other than English: {de} after `import de from 'vanilice/languages/de'`. */
+  words?: Record<string, object>;
   reloadOnWithdrawal?: boolean;
   /** Load Tag Manager: after a permission (default), or always, for tags that respect Consent Mode on their own. */
   gtm?: {id: string; load?: 'after-consent' | 'always'};

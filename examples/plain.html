@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanilice on a plain page</title>
+
+<!-- 1. The file from the release page, next to this one. For another language add vanilice.de.js after it. -->
+<script src="vanilice.js"></script>
+<script>
+  // 2. What your site stores. Fill in your own names, addresses and services.
+  Vanilice.start({
+    site: {
+      name: 'Example',
+      controller: 'Example Ltd, 1 Example Street, Example City',
+      contact: 'privacy@example.com',
+      policyUrl: {en: '/cookies/'},
+      privacyUrl: {en: '/privacy/'}
+    },
+    languages: ['en'],
+    revision: 1,
+    categories: [
+      {id: 'necessary', required: true},
+      {id: 'analytics', consentMode: ['analytics_storage']},
+      {id: 'media'}
+    ],
+    services: [
+      {
+        id: 'counter', name: 'Example Counter', provider: 'Counter Ltd', category: 'analytics',
+        hosts: ['counter.example.com'],
+        purpose: {en: 'Counts visits.'},
+        stores: [{name: '_count', type: 'cookie', lasts: {days: 30}, purpose: {en: 'Tells one visitor from another.'}}]
+      },
+      {
+        id: 'video', name: 'Example Video', provider: 'Video Ltd', category: 'media',
+        hosts: ['video.example.com'],
+        purpose: {en: 'Plays the film on this page.'},
+        stores: []
+      }
+    ]
+  }, {theme: 'auto', position: 'bottom-right'});
+</script>
+</head>
+<body>
+<h1>A plain page</h1>
+
+<!-- 3. A script that waits for a yes to "analytics". -->
+<script type="text/plain" data-vanilice="analytics">
+  document.cookie = '_count=1; path=/; max-age=2592000';
+</script>
+
+<!-- 4. A video that waits for a yes to "media". Note data-src instead of src. -->
+<iframe data-vanilice="media" data-src="https://video.example.com/embed/1" title="Our film" width="560" height="315"></iframe>
+
+<!-- 5. The way back, on every page. -->
+<p><button type="button" data-vanilice-open>Your privacy choices</button></p>
+</body>
+</html>
