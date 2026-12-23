@@ -15,7 +15,7 @@ export default {
   details: 'Šta se čuva',
   cookiePolicy: 'Politika kolačića',
   privacyPolicy: 'Politika privatnosti',
-  embedText: 'Ovaj deo strane prikazuje {service}. Učitava se samo ako dozvolite: {purpose}. To važi za ceo sajt i možete da promenite kad god hoćete.',
+  embedText: 'Ovaj deo strane prikazuje {service}. Učitava se samo ako dozvolite: {purpose}. To važi za ceo sajt, a izbor možete da promenite kad god hoćete.',
   embedButton: 'Dozvoli i prikaži',
   session: 'dok ne zatvorite karticu',
   untilCleared: 'dok ga ne obrišete',
@@ -31,7 +31,7 @@ export default {
   changeText: 'Dozvolu možete da promenite ili povučete kad god hoćete. Kad je povučete, brišemo podatke sa ovog spiska, koliko sajt to može. Kolačiće koje su postavili drugi sajtovi možete da obrišete samo u podešavanjima pregledača.',
   answerKept: 'Vaš odgovor pamtimo {days}, a onda pitamo ponovo. Pitamo i kad se ovaj spisak bitno promeni.',
   gpcTitle: 'Signal iz vašeg pregledača',
-  gpcText: 'Ako vaš pregledač šalje signal Global Privacy Control, ovo ostaje isključeno bez obzira na izbor: {purposes}.',
+  gpcText: 'Ako vaš pregledač šalje signal Global Privacy Control, bez obzira na vaš izbor ne uključujemo: {purposes}.',
   beforeConsentTitle: 'Šta se šalje pre odgovora',
   controllerTitle: 'Ko je odgovoran',
   categories: {

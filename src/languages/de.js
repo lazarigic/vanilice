@@ -39,6 +39,6 @@ export default {
     preferences: {name: 'Ihre Vorlieben', short: 'Speichern Ihrer Vorlieben', description: 'Sie merken sich, wie Sie die Website gern nutzen.'},
     analytics: {name: 'Statistik', short: 'Besucherstatistik', description: 'Sie zeigen uns, wie die Website genutzt wird, damit wir sie verbessern können.'},
     marketing: {name: 'Werbung', short: 'Werbung', description: 'Sie messen unsere Werbung und helfen, sie den richtigen Menschen zu zeigen.'},
-    media: {name: 'Videos und Karten', short: 'Videos und Karten von anderen Websites', description: 'Videos und Karten kommen von anderen Unternehmen, die dann Ihren Besuch sehen können.'},
+    media: {name: 'Videos und Karten', short: 'Videos und Karten von anderen Websites', description: 'Videoplayer und Karten kommen von anderen Unternehmen, die dann Ihren Besuch sehen können.'},
   },
 };

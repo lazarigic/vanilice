@@ -1,26 +1,62 @@
-# Vanilice
+<p align="center">
+  <a href="https://lazarigic.github.io/vanilice/"><img src="docs/readme/hero.webp" width="100%" alt="Vanilice, with a smiling cookie: two round halves and jam between them"></a>
+</p>
 
-[See it and try it](https://lazarigic.github.io/vanilice/)
+<h1 align="center">The cookie banner and the cookie policy, from one file</h1>
 
-One file lists what your site stores in a visitor's browser. The consent banner, the cookie policy and the checks are
-all made from that file, so they cannot disagree.
+<p align="center">
+  An open source consent tool that you host yourself.<br>
+  It also watches the privacy laws of the countries you work in.
+</p>
 
-*Vanilice* are small Serbian cookies: two halves held together by jam. Here one half is the banner, the other is the
-policy, and the register is the jam.
+<p align="center">
+  <a href="https://lazarigic.github.io/vanilice/"><b>Try it</b></a> &nbsp;·&nbsp;
+  <a href="#start-without-npm"><b>Get started</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/lazarigic/vanilice/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="#what-it-cannot-do"><b>What it cannot do</b></a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md"><b>Changes</b></a>
+</p>
 
-- The browser file has no dependencies and is 11.5 KB compressed. You host it yourself.
-- "Reject all" and "Accept all" look the same. Nothing is turned on in advance.
-- Scripts, videos and maps that you mark in your HTML wait for a yes. A waiting video leaves a note with a button.
-- Five themes, four places on the screen, and your own colours. [Try them on](https://lazarigic.github.io/vanilice/#look).
-- Google Consent Mode v2 is built in, and Tag Manager loads only when it may.
-- Global Privacy Control wins over "Accept all" where you say so.
-- When a visitor takes permission back, their cookies, localStorage and sessionStorage from your list are deleted.
-- English is inside. Bulgarian, French, German, Italian, Serbian (Latin and Cyrillic) and Spanish are files of about 1 KB
-  that you add when you need them. Any other language goes in the register.
-- A scanner opens your live page and reports anything the register does not name.
-- A law watch reads the cookie and privacy rules of the countries you work in and reports what changed.
+<p align="center"><sub>11.5 KB compressed &nbsp;·&nbsp; no dependencies &nbsp;·&nbsp; 7 languages &nbsp;·&nbsp; MIT</sub></p>
 
-Vanilice does not give legal advice. It shows and does what you wrote. Have a lawyer read the text.
+<br>
+
+## Change the jam, both halves change
+
+<img align="right" width="400" src="docs/readme/cookie.webp" alt="A cookie cut in half: the banner on top, the file as the jam, the cookie policy at the bottom">
+
+*Vanilice* are small Serbian cookies: two halves held together by jam.
+
+Here the top half is the **banner**, the bottom half is the **policy**, and the jam is **your file**. It lists what your
+site stores in a visitor's browser.
+
+The banner, the policy and the checks are all made from that file, so they cannot disagree.
+
+[Try it on the page](https://lazarigic.github.io/vanilice/#try): change the name, the term or the language, and look at
+both halves.
+
+> Vanilice does not give legal advice. It shows and does what you wrote. Have a lawyer read the text.
+
+<br clear="right">
+
+## What you get
+
+<table>
+  <tr><td><b>A fair question</b></td><td>"Reject all" and "Accept all" look the same. Nothing is turned on in advance.</td></tr>
+  <tr><td><b>Nothing runs early</b></td><td>Scripts, videos and maps that you mark in your HTML wait for a yes.</td></tr>
+  <tr><td><b>Google, when it may</b></td><td>Consent Mode v2 is built in, and Tag Manager loads only after permission, unless you choose otherwise.</td></tr>
+  <tr><td><b>The browser's own no</b></td><td>Global Privacy Control wins over "Accept all" where you say so.</td></tr>
+  <tr><td><b>A real way back</b></td><td>When a visitor takes permission back, their cookies, localStorage and sessionStorage from your list are deleted.</td></tr>
+  <tr><td><b>Your look</b></td><td>Five themes, four places on the screen, and your own colours.</td></tr>
+  <tr><td><b>Your language</b></td><td>English is inside. Bulgarian, French, German, Italian, Serbian (Latin and Cyrillic) and Spanish are small files that you add. Any other goes in the register.</td></tr>
+  <tr><td><b>A scanner</b></td><td>It opens your live page and reports anything the register does not name.</td></tr>
+  <tr><td><b>A law watch</b></td><td>It reads the cookie and privacy rules of your countries and reports what changed.</td></tr>
+</table>
+
+<p align="center">
+  <a href="https://lazarigic.github.io/vanilice/#look"><img src="docs/readme/themes.webp" width="820" alt="The same banner in four themes: light, dark, vanilice and ink. Reject all and Accept all are equal in each"></a>
+</p>
+<p align="center"><sub>The fifth theme, <code>auto</code>, is light or dark as the visitor's system. <a href="https://lazarigic.github.io/vanilice/#look">Try them on.</a></sub></p>
 
 ## Start without npm
 
@@ -81,7 +117,13 @@ Remove the old Tag Manager snippet: Vanilice loads the container itself.
 
 ## Scripts, videos and maps that wait
 
-Mark them with a category from your register:
+<img align="right" width="340" src="docs/readme/waiting.webp" alt="The note in place of a video: who shows it, what you allow, and the buttons Allow and show, and Settings">
+
+Mark them with a category from your register. Until there is a yes, a video leaves a note of the same size with a button.
+
+For videos and maps there are ready words under the category id `media`. Add `{"id": "media"}` to `categories`.
+
+<br clear="right">
 
 ```html
 <script type="text/plain" data-vanilice="analytics" src="/counter.js" defer></script>
@@ -91,24 +133,30 @@ Mark them with a category from your register:
 <iframe data-vanilice="media" data-src="https://video.example.com/embed/1" title="Our film" width="560" height="315"></iframe>
 ```
 
+<details>
+<summary><b>The rules, one by one</b></summary>
+
 - `type="text/plain"` and `data-src` are what keeps the browser from loading them. Without these they load at once, and the
   console says so.
 - Marked scripts run once, after the page is read and a yes is saved, in the order they stand in the page. Scripts with
   `async` and modules written inside the page do not hold up the next one. Attributes such as `async`, `integrity`,
   `crossorigin` and `nonce` are kept. For a module write `data-type="module"`. A script that waits for `DOMContentLoaded`
   comes too late for it, and `document.write` does not work.
-- A frame leaves a note of the same size with a button. The button allows that one category for the whole site. If there was
+- The button on the note allows that one category for the whole site. If there was
   no answer yet, the other categories count as refused.
 - What is added to the page later is found too.
 - An unknown category never runs. The console names it, and so does `vanilice scan`.
 - After a withdrawal the page reloads, because a script that runs cannot be stopped. With `reloadOnWithdrawal: false` only
   frames are taken away.
 
-For videos and maps there are ready words under the category id `media`. Add `{"id": "media"}` to `categories`.
+</details>
 
 ## The register
 
-See [examples/starter.json](examples/starter.json) for a whole one.
+The register is the file `vanilice.json`. See [examples/starter.json](examples/starter.json) for a whole one.
+
+<details>
+<summary><b>All settings</b></summary>
 
 | Setting | Meaning |
 |---|---|
@@ -129,6 +177,8 @@ write `name`, `short` and `description` in `text.<language>.categories`.
 A name is exact, or its beginning followed by one `*`: `_ga_*`. Add `path` or `domain` to a cookie that is not set for
 the whole site, otherwise it cannot be deleted from other pages. Such a cookie needs its exact name. One name may belong
 to one category only.
+
+</details>
 
 ## Languages
 
@@ -156,7 +206,7 @@ start(register, {words: {de}});
 The commands know all languages without this. If a file is missing, the register is not valid, so nothing optional runs and
 the console names the file.
 
-**The translations have not been read by a native speaker or a lawyer.** Read them before you use them, and change any
+**An AI proofread the translations. A native speaker and a lawyer have not read them.** Read them before you use them, and change any
 sentence in `text`. Corrections are welcome.
 
 ## Commands
@@ -201,7 +251,8 @@ changed. Keep that folder in version control.
 There are sources for the EU, Bulgaria, Serbia and the United States. For another country, or to correct one, put a file
 like [laws/rs.json](laws/rs.json) in `vanilice-laws/own/`. Please send it here too.
 
-### An explanation in plain words
+<details>
+<summary><b>An explanation in plain words</b></summary>
 
 This is optional. The watch itself uses no AI and costs nothing.
 
@@ -215,7 +266,10 @@ sign-in of its own and never sees a password or a token. The program is started 
 Codex uses a tool anyway, its answer is thrown away. The answer is
 marked as written by AI, and a quote that is not in the changed text is pointed out.
 
-### Every day
+</details>
+
+<details>
+<summary><b>Every day</b></summary>
 
 On your own computer or server, with cron:
 
@@ -225,6 +279,8 @@ On your own computer or server, with cron:
 
 On GitHub, copy [examples/law-watch.yml](examples/law-watch.yml). It opens an issue when there is a report. For an
 explanation there, use your own API key: a personal sign-in does not belong on a shared server.
+
+</details>
 
 ## Options for `start`
 
@@ -299,4 +355,4 @@ npm install && npx playwright install chromium webkit && npm test
 
 What changed between versions is in [CHANGELOG.md](CHANGELOG.md), and why it is built this way in [docs/PLAN.md](docs/PLAN.md).
 
-MIT licence.
+[MIT licence](LICENSE).

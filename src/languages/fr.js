@@ -15,7 +15,7 @@ export default {
   details: 'Ce qui est enregistré',
   cookiePolicy: 'Politique relative aux cookies',
   privacyPolicy: 'Politique de confidentialité',
-  embedText: 'Cette partie de la page vient de {service}. Elle ne se charge que si vous autorisez : {purpose}. Cela vaut pour tout le site et vous pouvez changer d’avis à tout moment.',
+  embedText: 'Cette partie de la page est fournie par {service}. Elle ne se charge que si vous autorisez : {purpose}. Cela vaut pour tout le site et vous pouvez changer d’avis à tout moment.',
   embedButton: 'Autoriser et afficher',
   session: 'jusqu’à la fermeture de l’onglet',
   untilCleared: 'jusqu’à ce que vous l’effaciez',
@@ -36,7 +36,7 @@ export default {
   controllerTitle: 'Qui est responsable',
   categories: {
     necessary: {name: 'Nécessaire', short: 'le fonctionnement du site', description: 'Le site ne fonctionne pas sans ces données.'},
-    preferences: {name: 'Préférences', short: 'le souvenir de vos préférences', description: 'Elles retiennent la façon dont vous aimez utiliser le site.'},
+    preferences: {name: 'Préférences', short: 'la mémorisation de vos préférences', description: 'Elles retiennent la façon dont vous aimez utiliser le site.'},
     analytics: {name: 'Statistiques', short: 'les statistiques de visite', description: 'Elles nous montrent comment le site est utilisé, pour que nous puissions l’améliorer.'},
     marketing: {name: 'Publicité', short: 'la publicité', description: 'Elles mesurent nos publicités et aident à les montrer aux bonnes personnes.'},
     media: {name: 'Vidéos et cartes', short: 'les vidéos et cartes d’autres sites', description: 'Les lecteurs et les cartes viennent d’autres entreprises, qui peuvent alors voir votre visite.'},

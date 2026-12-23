@@ -1,5 +1,10 @@
 # Changes
 
+## Not released yet
+
+- An AI proofread the translations. Corrected sentences in Bulgarian, French, German, Italian and Serbian.
+- A clearer README, with pictures.
+
 ## 0.2.0, 23 December 2026
 
 New

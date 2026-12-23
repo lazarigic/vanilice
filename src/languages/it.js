@@ -15,7 +15,7 @@ export default {
   details: 'Che cosa viene conservato',
   cookiePolicy: 'Informativa sui cookie',
   privacyPolicy: 'Informativa sulla privacy',
-  embedText: 'Questa parte della pagina arriva da {service}. Si carica solo se permetti: {purpose}. Vale per tutto il sito e puoi cambiare idea in qualsiasi momento.',
+  embedText: 'Questa parte della pagina arriva da {service}. Si carica solo se dai il permesso per: {purpose}. Vale per tutto il sito e puoi cambiare idea in qualsiasi momento.',
   embedButton: 'Permetti e mostra',
   session: 'finché non chiudi la scheda',
   untilCleared: 'finché non lo cancelli',
@@ -39,6 +39,6 @@ export default {
     preferences: {name: 'Preferenze', short: 'ricordare le tue preferenze', description: 'Ricordano come preferisci usare il sito.'},
     analytics: {name: 'Statistiche', short: 'statistiche delle visite', description: 'Ci mostrano come viene usato il sito, così possiamo migliorarlo.'},
     marketing: {name: 'Pubblicità', short: 'pubblicità', description: 'Misurano i nostri annunci e aiutano a mostrarli alle persone giuste.'},
-    media: {name: 'Video e mappe', short: 'video e mappe di altri siti', description: 'I video e le mappe arrivano da altre aziende, che possono così vedere la tua visita.'},
+    media: {name: 'Video e mappe', short: 'video e mappe di altri siti', description: 'I lettori video e le mappe arrivano da altre aziende, che possono così vedere la tua visita.'},
   },
 };
