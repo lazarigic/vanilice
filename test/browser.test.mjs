@@ -1,0 +1,275 @@
+import assert from 'node:assert/strict';
+import {after, before, beforeEach, describe, test} from 'node:test';
+import {chromium, webkit} from 'playwright';
+import {banner, dialog, register, serve, visitor} from './browser-kit.js';
+import {fixture} from './fixture.js';
+
+const denied = {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', functionality_storage: 'denied', personalization_storage: 'denied'};
+const layer = page => page.evaluate(() => Array.from(window.dataLayer || [], entry => entry.length ? Array.from(entry) : entry.event));
+const names = async context => (await context.cookies()).map(({name}) => name).sort();
+
+for (const engine of [chromium, webkit]) describe(engine.name(), () => {
+  let browser, site;
+  before(async () => {[browser, site] = await Promise.all([engine.launch(), serve()])});
+  after(async () => {site.close(); await browser.close()});
+  beforeEach(() => {register.current = fixture()});
+  const visit = async (path = '/', options) => {
+    const visitorHere = await visitor(browser, options);
+    await visitorHere.page.goto(site.origin + path);
+    return visitorHere;
+  };
+
+  test('before an answer: denied is first, nothing is loaded or stored', async () => {
+    const {page, context, outside} = await visit();
+    await banner(page).waitFor();
+    assert.deepEqual(JSON.parse(await page.evaluate(() => first)), [['consent', 'default', {...denied, security_storage: 'granted'}]]);
+    assert.deepEqual([outside, await names(context), await page.evaluate(() => calls)], [[], [], []]);
+    const [reject, accept] = await Promise.all(['reject', 'accept'].map(name => banner(page).locator('button.' + name).evaluate(node => {
+      const {backgroundColor, color, fontSize, fontWeight, border} = getComputedStyle(node);
+      return {look: {backgroundColor, color, fontSize, fontWeight, border}, width: node.offsetWidth, height: node.offsetHeight};
+    })));
+    assert.deepEqual(reject, accept, 'No is as easy to see as Yes');
+    await context.close();
+  });
+
+  test('Reject all is remembered and opens nothing', async () => {
+    const {page, context, outside} = await visit();
+    await banner(page).locator('.reject').click();
+    await banner(page).waitFor({state: 'detached'});
+    assert.deepEqual(await page.evaluate(() => calls), [{granted: ['necessary'], fresh: true, withdrawn: []}]);
+    assert.deepEqual((await layer(page)).at(-1), ['consent', 'update', denied]);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => calls), [{granted: ['necessary'], fresh: false, withdrawn: []}]);
+    assert.equal(await banner(page).count(), 0);
+    assert.deepEqual([outside, await names(context)], [[], ['vanilice']]);
+    const [{expires, sameSite}] = await context.cookies();
+    assert.ok(sameSite === 'Lax' && expires * 1000 > Date.now());
+    await context.close();
+  });
+
+  test('Accept all updates consent before Tag Manager loads, now and on the next page', async () => {
+    const {page, context, outside} = await visit();
+    await banner(page).locator('.accept').click();
+    await page.waitForFunction(() => window.gtmRan);
+    const granted = {...denied, analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted'};
+    const order = [['consent', 'default', {...denied, security_storage: 'granted'}], ['consent', 'update', granted], 'gtm.js'];
+    assert.deepEqual(await page.evaluate(() => gtmRan), order);
+    assert.equal(outside.length, 1);
+    const [receipt] = await page.evaluate(() => receipts);
+    assert.deepEqual([receipt.action, receipt.granted, receipt.refused, receipt.revision, receipt.gpc], ['accept-all', ['necessary', 'analytics', 'marketing'], [], 1, false]);
+    assert.match(receipt.id, /^[0-9a-f]{32}$/);
+    await page.reload();
+    await page.waitForFunction(() => window.gtmRan);
+    assert.deepEqual(JSON.parse(await page.evaluate(() => first)), order);
+    assert.deepEqual(await page.evaluate(() => [calls, receipts]), [[{granted: ['necessary', 'analytics', 'marketing'], fresh: false, withdrawn: []}], []]);
+    await context.close();
+  });
+
+  test('advanced Consent Mode: Tag Manager loads at once, after denied', async () => {
+    const {page, context, outside} = await visit('/advanced');
+    await page.waitForFunction(() => window.gtmRan);
+    assert.deepEqual(await page.evaluate(() => gtmRan), [['consent', 'default', {...denied, security_storage: 'granted'}], 'gtm.js']);
+    await banner(page).locator('.accept').click();
+    await banner(page).waitFor({state: 'detached'});
+    assert.equal((await layer(page)).at(-1)[2].ad_storage, 'granted');
+    assert.equal(outside.length, 1, 'Tag Manager is not loaded twice');
+    await context.close();
+  });
+
+  test('choosing one category grants only that one', async () => {
+    const {page, context} = await visit();
+    await banner(page).locator('.settings').click();
+    const switches = dialog(page).locator('input');
+    assert.deepEqual(await switches.evaluateAll(all => all.map(({name, checked}) => [name, checked])), [['analytics', false], ['marketing', false]]);
+    await dialog(page).getByRole('switch', {name: 'Statistics'}).check();
+    await dialog(page).locator('.save').click();
+    await dialog(page).waitFor({state: 'hidden'});
+    assert.deepEqual(await page.evaluate(() => [calls[0].granted, consent.granted('analytics'), consent.granted('marketing'), receipts[0].action]), [['necessary', 'analytics'], true, false, 'choose']);
+    await context.close();
+  });
+
+  test('withdrawing clears cookies and both storages, then leaves the page', async () => {
+    const {page, context, outside} = await visit();
+    await banner(page).locator('.accept').click();
+    await page.waitForFunction(() => window.gtmRan);
+    await page.evaluate(() => {
+      document.cookie = '_ga_X1=1; path=/'; document.cookie = '_fbp=1; path=/'; document.cookie = 'mine=1; path=/';
+      localStorage.setItem('source', 'ad'); localStorage.setItem('cart', '1'); sessionStorage.setItem('step', '2');
+      sessionStorage.removeItem('log');
+      window.old = true;
+    });
+    const loads = outside.length;
+    await page.locator('[data-vanilice-open] span').click();
+    assert.deepEqual(await dialog(page).locator('input').evaluateAll(all => all.map(({checked}) => checked)), [true, true]);
+    await dialog(page).locator('.reject').click();
+    await page.waitForFunction(() => !window.old && window.calls);
+    const log = (await page.evaluate(() => sessionStorage.getItem('log'))).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(log, [{granted: ['necessary'], fresh: true, withdrawn: ['analytics', 'marketing']}, {granted: ['necessary'], fresh: false, withdrawn: []}]);
+    assert.deepEqual(await names(context), ['mine', 'vanilice']);
+    assert.deepEqual(await page.evaluate(() => [localStorage.getItem('source'), localStorage.getItem('cart'), sessionStorage.getItem('step')]), [null, '1', null]);
+    assert.equal(outside.length, loads, 'Tag Manager stays away after the reload');
+    await context.close();
+  });
+
+  test('withdrawing one category keeps what the other one stored', async () => {
+    const {page, context} = await visit('/stay');
+    await banner(page).locator('.accept').click();
+    await page.evaluate(() => {document.cookie = '_ga=1; path=/'; document.cookie = '_fbp=1; path=/'});
+    await page.evaluate(() => consent.open());
+    await dialog(page).getByRole('switch', {name: 'Advertising'}).uncheck();
+    await dialog(page).locator('.save').click();
+    assert.deepEqual(await names(context), ['_ga', 'vanilice']);
+    assert.deepEqual((await page.evaluate(() => calls)).at(-1), {granted: ['necessary', 'analytics'], fresh: true, withdrawn: ['marketing']});
+    await context.close();
+  });
+
+  test('the browser signal wins over Accept all, and says so', async () => {
+    const {page, context} = await visit('/', {gpc: true});
+    assert.doesNotMatch(await banner(page).innerText(), /advertising/);
+    await banner(page).locator('.accept').click();
+    assert.deepEqual(await page.evaluate(() => [calls[0].granted, receipts[0].refused, receipts[0].gpc]), [['necessary', 'analytics'], ['marketing'], true]);
+    assert.equal((await layer(page)).find(entry => entry[1] === 'update')[2].ad_storage, 'denied');
+    await page.evaluate(() => consent.open());
+    const ads = dialog(page).locator('input[name=marketing]');
+    assert.ok(await ads.isDisabled() && !await ads.isChecked());
+    assert.match(await dialog(page).innerText(), /your browser asks sites not to/);
+    await context.close();
+  });
+
+  test('a yes from before the signal ends, and does not come back without it', async () => {
+    const {page, context} = await visit();
+    await banner(page).locator('.accept').click();
+    await page.evaluate(() => {document.cookie = '_fbp=1; path=/'});
+    const signal = value => page.route('**/register.js', route => route.fulfill({contentType: 'text/javascript',
+      body: `Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => ${value}, configurable: true}); window.cookieRegister = ${JSON.stringify(fixture())}`}));
+    await signal(true);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => calls), [{granted: ['necessary', 'analytics'], fresh: false, withdrawn: []}]);
+    assert.ok(!(await names(context)).includes('_fbp'));
+    await signal(false);
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => calls[0].granted), ['necessary', 'analytics']);
+    await context.close();
+  });
+
+  test('a new revision asks again and is denied until answered', async () => {
+    const {page, context, outside} = await visit();
+    await banner(page).locator('.accept').click();
+    await page.waitForFunction(() => window.gtmRan);
+    const loads = outside.length;
+    register.current = fixture({revision: 2});
+    await page.reload();
+    await banner(page).waitFor();
+    assert.deepEqual(await page.evaluate(() => [calls, consent.granted('analytics')]), [[], false]);
+    assert.deepEqual([outside.length, (await names(context)).includes('_ga')], [loads, false]);
+    await context.close();
+  });
+
+  test('another tab follows a withdrawal at once', async () => {
+    const {page, context} = await visit('/stay');
+    const other = await context.newPage();
+    await other.goto(site.origin + '/stay');
+    await banner(page).locator('.accept').click();
+    await other.waitForFunction(() => consent.granted('analytics'));
+    await banner(other).waitFor({state: 'detached'});
+    await page.evaluate(() => consent.open());
+    await dialog(page).locator('.reject').click();
+    await other.waitForFunction(() => !consent.granted('analytics'));
+    assert.deepEqual((await other.evaluate(() => calls)).at(-1), {granted: ['necessary'], fresh: false, withdrawn: ['analytics', 'marketing']});
+    await context.close();
+  });
+
+  test('reset ends the permission and asks again', async () => {
+    const {page, context} = await visit();
+    await banner(page).locator('.accept').click();
+    await page.evaluate(() => {window.old = true; consent.reset()});
+    await page.waitForFunction(() => !window.old && window.consent);
+    await banner(page).waitFor();
+    assert.deepEqual([await page.evaluate(() => consent.granted('analytics')), await names(context)], [false, []]);
+    await context.close();
+  });
+
+  test('when the answer cannot be saved, Yes opens nothing and says why', async () => {
+    const {page, context, outside} = await visit('/', {noCookies: true});
+    await banner(page).locator('.accept').click();
+    await dialog(page).getByRole('alert').waitFor();
+    assert.deepEqual(await page.evaluate(() => [calls[0].granted, consent.granted('marketing'), receipts]), [['necessary'], false, []]);
+    assert.deepEqual(outside, []);
+    await context.close();
+  });
+
+  test('a broken register or handler never opens anything', async () => {
+    register.current = {...fixture(), revision: 0};
+    const {page, context, outside} = await visit('/');
+    assert.deepEqual(await page.evaluate(() => [consent.granted('analytics'), calls]), [false, []]);
+    assert.equal(await page.locator('#vanilice').count(), 0);
+    register.current = fixture();
+    await page.route('**/', async route => route.fulfill({contentType: 'text/html', body: (await (await route.fetch()).text()).replace('onDecision(decision) {', 'onDecision(decision) {if (decision.fresh) throw new Error("broken");')}));
+    await page.reload();
+    await banner(page).locator('.reject').click();
+    await banner(page).waitFor({state: 'detached'});
+    assert.deepEqual([outside, await page.evaluate(() => consent.granted('analytics'))], [[], false]);
+    await context.close();
+  });
+
+  test('words from the register are shown as text', async () => {
+    const attack = '<img src=x onerror="window.hacked=1">';
+    register.current = fixture({text: {en: {title: attack, intro: attack + ' {site}'}}});
+    register.current.site.name = register.current.services[1].name = register.current.services[1].provider = attack;
+    register.current.services[1].purpose.en = attack;
+    const {page, context} = await visit();
+    assert.ok((await banner(page).innerText()).includes(attack));
+    await banner(page).locator('.settings').click();
+    assert.equal(await page.locator('#vanilice img').count(), 0);
+    assert.equal(await page.evaluate(() => window.hacked), undefined);
+    await context.close();
+  });
+
+  test('policy page has no banner but the settings open; Serbian page speaks Serbian; ES module works', async () => {
+    const [policy, serbian, module] = await Promise.all([visit('/cookies/'), visit('/sr'), visit('/module')]);
+    assert.equal(await banner(policy.page).count(), 0);
+    await policy.page.locator('[data-vanilice-open]').click();
+    await dialog(policy.page).waitFor();
+    assert.match(await banner(serbian.page).innerText(), /Vaša privatnost[\s\S]*Odbijam sve[\s\S]*Prihvatam sve/);
+    assert.equal(await banner(serbian.page).locator('a').first().getAttribute('href'), '/sr/kolacici/');
+    await banner(module.page).locator('.accept').click();
+    assert.deepEqual(await module.page.evaluate(() => [calls[0].fresh, window.dataLayer]), [true, undefined]);
+    await Promise.all([policy, serbian, module].map(({context}) => context.close()));
+  });
+
+  test('works with a strict style policy', async () => {
+    const {page, context} = await visit('/csp');
+    assert.equal(await banner(page).evaluate(node => getComputedStyle(node).position), 'fixed');
+    await context.close();
+  });
+
+  test('keyboard: the banner comes first, Escape changes nothing, focus returns', async () => {
+    const {page, context} = await visit();
+    const key = engine === webkit ? 'Alt+Tab' : 'Tab';
+    const focused = () => page.evaluate(() => document.activeElement.shadowRoot?.activeElement?.className ?? document.activeElement.tagName);
+    const seen = [];
+    for (let index = 0; index < 5; index++) {
+      await page.keyboard.press(key);
+      seen.push(await focused());
+    }
+    assert.deepEqual(seen.slice(2), ['reject', 'accept', 'settings']);
+    await page.keyboard.press('Enter');
+    await dialog(page).waitFor();
+    await page.keyboard.press('Escape');
+    await dialog(page).waitFor({state: 'hidden'});
+    assert.equal(await focused(), 'settings');
+    assert.deepEqual([await page.evaluate(() => calls), await names(context), await banner(page).count()], [[], [], 1]);
+    await context.close();
+  });
+
+  test('fits a small phone, with large targets', async () => {
+    const {page, context} = await visit('/sr', {viewport: {width: 320, height: 568}});
+    const box = await banner(page).boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568, JSON.stringify(box));
+    await banner(page).locator('.settings').click();
+    const small = await page.locator('#vanilice').evaluate(host => [...host.shadowRoot.querySelectorAll('button')].filter(node => node.offsetHeight < 44).map(node => node.className));
+    assert.deepEqual(small, []);
+    assert.ok(await dialog(page).evaluate(node => node.scrollWidth <= node.clientWidth));
+    await context.close();
+  });
+});

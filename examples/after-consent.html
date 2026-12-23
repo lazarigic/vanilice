@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tags load after consent</title>
+<script src="/dist/vanilice.js"></script>
+<script src="/register.js"></script>
+<script>
+  // register.js holds: window.cookieRegister = { …vanilice.json… }
+  window.consent = Vanilice.start(cookieRegister, {gtm: {id: 'GTM-EXAMPLE'}});
+</script>
+</head>
+<body>
+<h1>Tags load after consent</h1>
+<p><a href="#" data-vanilice-open>Your privacy choices</a></p>
+</body>
+</html>

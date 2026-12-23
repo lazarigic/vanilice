@@ -1,0 +1,119 @@
+# Vanilice: plan for 0.1
+
+Vanilice are small Serbian cookies: two halves held together by jam. Here the halves are the consent banner and the
+cookie policy, and the jam is one register file that both are made from.
+
+## Why
+
+We run four sites with a hosted consent platform on its free plan. It ignores colour settings, serves one language,
+rewrites inline styles with `!important`, pauses past a page-view quota, and its policy text is separate from what the
+site really does. One site even needs a patch because the platform reports `ad_storage=granted` after Reject.
+A hosted platform still offers things we do not need: IAB TCF (only for publishers who show ads through it),
+a clause library, geo-targeting, native mobile SDKs.
+
+## What the four sites need
+
+| Shape | Loading | Purposes | Languages | Notes |
+|---|---|---|---|---|
+| A. Static HTML shop, US buyers | plain `<script>`, tags load only after consent | analytics, marketing | en | GPC must win for marketing even over "Accept all"; "Your privacy choices" link; reload on withdrawal; policy pages show no banner |
+| B. React app | ES module | analytics | sr-Cyrl | must tell a stored answer from a new one; own localStorage keys are also under consent |
+| C. Astro site, tags load at once | inline in `<head>`, Google Consent Mode "advanced" | analytics, marketing | sr-Latn | default denied must be on dataLayer before GTM |
+| D. Astro site | same as C | analytics | en and sr-Latn per page | language comes from the page |
+
+## Decision: our own small dialog, not a wrapper around `vanilla-cookieconsent`
+
+The first plan was to build on `vanilla-cookieconsent` 3.3.1 (MIT). The review of the plan checked its code and found
+that we would have to switch off or work around most of what it does:
+
+- it runs managed scripts and clears cookies before our callback, so our checks would come too late
+- an accepted category wins over the GPC signal
+- a stored answer is known only after an asynchronous start, too late for the Consent Mode update in `<head>`
+- when the browser refuses the cookie it still reports consent
+- `reset()` keeps the cookie and tells nobody
+
+What was left was a dialog. `<dialog>` in current browsers gives focus handling, Escape and the backdrop, so the whole
+browser file is smaller than the library alone. `vanilla-cookieconsent` stays a good choice for a site that needs only a
+banner.
+
+Vanilice therefore has: one register for banner, policy, clearing and scanning; a policy generator; Consent Mode v2;
+GPC that wins; clearing of all three kinds of storage; a scanner; saved revisions.
+
+Non-goals for 0.1: IAB TCF, geo-targeting, legal advice, a hosted service, a visual editor, mobile SDKs.
+
+## The register: `vanilice.json`
+
+Plain JSON so any language can read it. No code in it.
+
+```json
+{
+  "site": {"name": "Example", "controller": "Example Ltd, Street 1, City", "contact": "privacy@example.com",
+           "policyUrl": {"en": "/cookies/"}, "privacyUrl": {"en": "/privacy/"}},
+  "languages": ["en"],
+  "revision": 1,
+  "rememberDays": 180,
+  "cookieName": "vanilice",
+  "retired": ["_iub_cs-*"],
+  "categories": [
+    {"id": "necessary", "required": true},
+    {"id": "analytics", "consentMode": ["analytics_storage"]},
+    {"id": "marketing", "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"], "gpc": true}
+  ],
+  "services": [
+    {"id": "ga4", "name": "Google Analytics", "provider": "Google", "category": "analytics",
+     "policyUrl": "https://policies.google.com/privacy", "hosts": ["*.google-analytics.com", "www.googletagmanager.com"],
+     "purpose": {"en": "Counts visits."},
+     "stores": [{"name": "_ga", "type": "cookie", "lasts": {"days": 730}, "purpose": {"en": "Tells visitors apart."}},
+                {"name": "_ga_*", "type": "cookie", "lasts": {"days": 730}, "purpose": {"en": "Keeps the visit together."}}]}
+  ],
+  "text": {"en": {}}
+}
+```
+
+- `name` is exact or ends in one `*` (prefix). No regular expressions, so the file cannot hold a slow or wrong one.
+- `lasts` is `{"days"|"hours"|"minutes": n}`, `"session"` or `"until-cleared"`; words come from the language file.
+- Consent Mode signals never mentioned by a category stay `denied` in every update. `security_storage` is granted.
+- A change of services, hosts, stores, terms or categories needs a new `revision`. `vanilice check` compares with the saved one.
+- `retired` names are deleted on start (the old platform's cookies). They may not match a name the register still uses.
+- Built-in words: en, sr-Latn, sr-Cyrl. `text` overrides any of them or adds a language. A language with missing words
+  is a validation error, not an English fallback.
+
+## In the browser
+
+`start(register, options)` does everything up to loading Tag Manager before it returns, in this order: Consent Mode
+default, read the answer, clear what is not allowed, Consent Mode update, `onDecision`, Tag Manager.
+
+- A grant exists only if the answer was really saved, belongs to this revision, is not too old, and GPC does not forbid it.
+- Withdrawal, reset, another tab, an expired answer and a new GPC signal all go through one function: update to denied,
+  clear, call `onDecision`, reload.
+- Tabs hear about a new answer at once through BroadcastChannel, and check again every minute and when shown.
+- If the register is not valid, everything stays denied and Tag Manager is not loaded.
+- Text is set as text, never as HTML. Links are checked. Styles live in a shadow root and work with a strict CSP.
+
+## Policy: `vanilice policy`
+
+Writes per language an HTML fragment (headings, a table per category, how to change the answer, who is responsible)
+and a JSON file for sites that render it themselves. It describes only what is in the register and says at the top of
+the file that it is generated. `--check` fails when the written files are out of date, for CI.
+
+## Scanner: `vanilice scan <url>...`
+
+Uses Playwright (optional peer dependency) in a clean profile per state: before any answer, after Reject, after Accept
+(only with `--accept`, because on a live site it would count as a real visit). It reports
+
+- stores and third-party hosts found that the register does not name
+- anything non-necessary found before an answer or after Reject (exit code 1)
+- register entries that were never seen (information only)
+
+It never prints cookie values.
+
+## Receipts
+
+`onReceipt` gives the site a small record of each new answer: a random id, time, revision, language, what was granted
+and refused, whether the GPC signal was on. A public endpoint that writes to disk needs its own protection, so 0.1 has
+no server for it.
+
+## Moving a site over
+
+Register, `vanilice check`, scan the live site, theme, replace the loader, keep the site's own event code behind
+`onDecision`. Old answers are not carried over: visitors are asked once more, since the text they agreed to changes.
+Export the old platform's consent log first. Order: A, B, C, D, each with its owner's yes.

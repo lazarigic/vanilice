@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "Example",
+    "controller": "Example Ltd, 1 Example Street, Example City",
+    "contact": "privacy@example.com",
+    "policyUrl": {"en": "/cookies/"},
+    "privacyUrl": {"en": "/privacy/"}
+  },
+  "languages": ["en"],
+  "revision": 1,
+  "rememberDays": 180,
+  "categories": [
+    {"id": "necessary", "required": true},
+    {"id": "analytics", "consentMode": ["analytics_storage"]},
+    {"id": "marketing", "consentMode": ["ad_storage", "ad_user_data", "ad_personalization"], "gpc": true}
+  ],
+  "services": [
+    {
+      "id": "site",
+      "name": "Example",
+      "provider": "Example Ltd",
+      "category": "necessary",
+      "purpose": {"en": "Remembers your answer to the cookie question."},
+      "stores": [
+        {"name": "session", "type": "cookie", "lasts": "session", "purpose": {"en": "Keeps you signed in."}}
+      ]
+    },
+    {
+      "id": "google-analytics",
+      "name": "Google Analytics",
+      "provider": "Google",
+      "category": "analytics",
+      "policyUrl": "https://policies.google.com/privacy",
+      "hosts": ["www.googletagmanager.com", "*.google-analytics.com", "*.analytics.google.com"],
+      "purpose": {"en": "Counts visits and shows how the site is used."},
+      "stores": [
+        {"name": "_ga", "type": "cookie", "lasts": {"years": 2}, "purpose": {"en": "Tells one visitor from another."}},
+        {"name": "_ga_*", "type": "cookie", "lasts": {"years": 2}, "purpose": {"en": "Keeps the pages of one visit together."}}
+      ]
+    }
+  ]
+}

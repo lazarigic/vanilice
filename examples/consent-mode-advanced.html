@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag Manager loads at once, with everything denied</title>
+<script src="/dist/vanilice.js"></script>
+<script src="/register.js"></script>
+<script>
+  // Google gets signals without cookies before any answer. Say so in the policy: "beforeConsent" in the register.
+  window.consent = Vanilice.start(cookieRegister, {gtm: {id: 'GTM-EXAMPLE', load: 'always'}});
+</script>
+</head>
+<body>
+<h1>Tag Manager loads at once, with everything denied</h1>
+<p><button type="button" data-vanilice-open>Your privacy choices</button></p>
+</body>
+</html>
