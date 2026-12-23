@@ -4,7 +4,9 @@
     "controller": "Example Ltd, 1 Example Street, Example City",
     "contact": "privacy@example.com",
     "policyUrl": {"en": "/cookies/"},
-    "privacyUrl": {"en": "/privacy/"}
+    "privacyUrl": {"en": "/privacy/"},
+    "established": "BG",
+    "visitors": ["US"]
   },
   "languages": ["en"],
   "revision": 1,

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanilice: cookie banner and cookie policy from one file</title>
+<meta name="description" content="An open source cookie consent tool you host yourself. One file makes the banner, the policy and the checks, and it can watch the privacy laws of the countries you work in.">
+<meta name="theme-color" content="#ffb7cd">
+<meta property="og:title" content="Vanilice: cookie banner and cookie policy from one file">
+<meta property="og:description" content="An open source cookie consent tool you host yourself. It also watches the privacy laws of the countries you work in.">
+<meta property="og:image" content="https://lazarigic.github.io/vanilice/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="box">
+  <nav aria-label="Main">
+    <a href="#try">Try it</a>
+    <a href="#laws">Law watch</a>
+    <a href="#start">Get started</a>
+    <a class="github" href="https://github.com/lazarigic/vanilice">GitHub</a>
+  </nav>
+  <div class="hero" id="content" tabindex="-1">
+    <p class="brand" translate="no">Vanilice</p>
+    <svg class="vanilica" viewBox="0 0 560 336" role="img" aria-label="A smiling vanilica: two flat round cookies with jam between them">
+      <g stroke="#3a0713" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M36 206c0 68 24 122 74 122h340c50 0 74-54 74-122z" fill="#f5c46b"/>
+        <path d="M84 296c10 10 20 12 34 12h324c14 0 24-2 34-12" fill="none" stroke="#d9963a"/>
+        <path d="M22 186c0-20 16-28 40-28h436c24 0 40 8 40 28s-14 28-36 29c-14 1-16 10-16 24 0 16-9 26-21 26s-21-10-21-25c0-16-6-25-20-25H132c-14 0-18 7-18 18 0 14-8 22-19 22s-19-8-19-21c0-12-4-18-16-19-24-2-38-9-38-29z" fill="#d3122f"/>
+        <path d="M46 182c8 5 18 6 32 6" fill="none" stroke="#ff8fa3"/>
+        <path d="M226 254v8M334 254v8" stroke-width="19"/>
+        <path d="M260 262c9 15 31 15 40 0" fill="none"/>
+        <g class="lid">
+          <path d="M34 134C34 70 72 34 128 34h304c56 0 94 36 94 100 0 20-10 28-30 28H64c-20 0-30-8-30-28z" fill="#f5c46b"/>
+          <path d="M46 98C58 56 88 34 128 34h304c40 0 70 22 82 64-10 24-38 24-52 6-14 28-52 28-68 4-18 26-60 24-74 0-18 28-62 26-78 0-16 24-56 24-70-2-16 24-54 22-66-4-14 20-46 18-60-4z" fill="#fff"/>
+        </g>
+      </g>
+      <g fill="#fff"><circle cx="120" cy="12" r="5"/><circle cx="430" cy="8" r="6"/><circle cx="508" cy="30" r="4"/><circle cx="44" cy="40" r="6"/><circle cx="270" cy="10" r="4"/></g>
+    </svg>
+    <svg class="badge" viewBox="0 0 160 160" aria-hidden="true"><path d="M80 4l14 13 18-8 8 18 20-1 0 20 18 7-7 18 14 14-14 14 7 18-18 7 0 20-20-1-8 18-18-8-14 13-14-13-18 8-8-18-20 1 0-20-18-7 7-18L-5 85l14-14-7-18 18-7 0-20 20 1 8-18 18 8z" transform="translate(4 -2) scale(.95)" fill="#1f3fc4"/><text x="80" y="74" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">Free and</text><text x="80" y="102" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">open</text></svg>
+    <h1>The cookie banner and the cookie policy, from one file</h1>
+    <div class="pitch">
+      <p>An open source consent tool that you host yourself. It also watches the privacy laws of the countries you work in.</p>
+      <p class="actions"><a class="button" href="#start">Get started</a> <a class="button quiet" href="#try">Try it</a></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="try" id="try">
+    <div class="intro">
+      <h2>Change the jam, both halves change</h2>
+      <p>The top is the real banner. The bottom is the real policy. The jam between them is your file, so they always say the same.</p>
+    </div>
+    <div id="cookie" role="group" aria-label="Try it: one file makes a banner and a policy">
+      <section class="half top" aria-label="The banner">
+        <p class="label">The banner your visitors see</p>
+        <div id="banner-half"></div>
+        <p id="said" role="status">Click it. This page keeps no answer and sets no cookies.</p>
+      </section>
+      <form id="jam" aria-label="The file, vanilice.json">
+        <p class="label">The filling: your file</p>
+        <label>Site <input name="name" value="Example Bakery" maxlength="30" autocomplete="off"></label>
+        <label>_ga is kept for <select name="years"><option value="0">30 days</option><option value="1">1 year</option><option value="2" selected>2 years</option></select></label>
+        <label>Language <select name="language"><option value="en">English</option><option value="sr-Latn">Srpski</option><option value="sr-Cyrl">Српски</option></select></label>
+        <label class="check"><input type="checkbox" name="ads"> Meta Pixel</label>
+      </form>
+      <section class="half bottom" aria-label="The policy">
+        <p class="label">The policy they can read</p>
+        <div id="policy-half" tabindex="0" role="region" aria-label="Cookie policy of the example"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="inside">
+    <div class="intro">
+      <h2>What is inside</h2>
+      <ul class="points">
+        <li><strong>Asks fairly.</strong> “Reject all” and “Accept all” look the same, and nothing is on until the visitor turns it on.</li>
+        <li><strong>Keeps Google waiting.</strong> Consent Mode v2 is built in. Tag Manager loads only after a yes, unless you decide otherwise.</li>
+        <li><strong>Listens to the browser.</strong> Global Privacy Control wins over “Accept all” for the categories you choose.</li>
+        <li><strong>Cleans up.</strong> When a visitor takes permission back, the cookies and storage from your list that a page can reach are deleted.</li>
+        <li><strong>Checks your live page.</strong> A scanner opens your site like a visitor and names what is missing from your file.</li>
+      </ul>
+    </div>
+    <table class="facts">
+      <caption>Vanilice facts</caption>
+      <tbody>
+        <tr><th scope="row">Weight, compressed</th><td>about 10 KB</td></tr>
+        <tr><th scope="row">Other packages in the browser</th><td>0</td></tr>
+        <tr><th scope="row">Requests to our servers</th><td>0</td></tr>
+        <tr><th scope="row">Boxes ticked in advance</th><td>0</td></tr>
+        <tr><th scope="row">Languages included</th><td>English, Serbian in two alphabets</td></tr>
+        <tr><th scope="row">Price</th><td>free, MIT licence</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="laws" id="laws">
+    <div>
+      <h2>It watches the law where you work</h2>
+      <p>Which rules matter depends on two things: where the company is, and where its visitors are. Often both count.</p>
+      <form id="places">
+        <label for="company">The company is in</label>
+        <select id="company" name="company"><option value="BG">Bulgaria</option><option value="DE">Germany</option><option value="RS">Serbia</option><option value="US">United States</option></select>
+        <fieldset><legend>Its visitors are in</legend>
+          <label class="check"><input type="checkbox" name="visitors" value="EU"> European Union</label>
+          <label class="check"><input type="checkbox" name="visitors" value="RS"> Serbia</label>
+          <label class="check"><input type="checkbox" name="visitors" value="US" checked> United States</label>
+        </fieldset>
+      </form>
+    </div>
+    <ul id="laws-found" aria-live="polite"></ul>
+    <p class="careful">A place to start, not legal advice. A lawyer should confirm what applies to you.</p>
+  </section>
+
+  <section class="watch">
+    <h2>How the watch works</h2>
+    <ol>
+      <li><h3>It reads</h3><p>Once a day, on your computer or in GitHub Actions, it reads the articles about cookies and the news of the authorities.</p></li>
+      <li><h3>It compares</h3><p>The text is compared line by line with the one it saved last time. A page that cannot be read is reported as such, never as “no change”.</p></li>
+      <li><h3>It explains, if you want</h3><p>When something changed, your own Claude Code or Codex can say in plain words whether it matters for your site. You sign in to them yourself. Vanilice never sees your password.</p></li>
+    </ol>
+    <figure>
+      <figcaption>An example of a report. The change in it is invented.</figcaption>
+      <pre tabindex="0"><code><b>Does it matter for this site? Probably yes.</b>
+The new text says how long an answer may be kept.
+Look at: rememberDays
+
+<del>- The answer is kept for a reasonable time.</del>
+<ins>+ The answer is kept for at most six months.</ins></code></pre>
+      <p>It only reports. Your banner and your policy change when you change them.</p>
+    </figure>
+  </section>
+
+  <section class="start" id="start">
+    <h2>Get started</h2>
+    <p>You need Node 20 or newer.</p>
+    <div class="code"><button type="button" data-copy="install">Copy</button><pre tabindex="0"><code id="install">npm install github:lazarigic/vanilice
+npx vanilice init     # writes vanilice.json, fill it in
+npx vanilice check    # says what is missing
+npx vanilice laws     # which laws to look at
+npx vanilice watch    # what changed in them</code></pre></div>
+    <p>Then put it on the page, before any other tag:</p>
+    <div class="code"><button type="button" data-copy="page">Copy</button><pre tabindex="0"><code id="page">&lt;script src="/vanilice.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  Vanilice.start(cookieRegister, {gtm: {id: 'GTM-XXXXXXX'}});
+&lt;/script&gt;</code></pre></div>
+    <p><a href="https://github.com/lazarigic/vanilice#readme">Read the whole guide on GitHub</a></p>
+  </section>
+
+  <section class="limits">
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not make a site legal by itself. It shows and does what you wrote.</li>
+      <li>It has no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.</li>
+      <li>It does not block scripts that you put on the page outside of it.</li>
+      <li>The law watch has sources for the EU, Bulgaria, Serbia and the United States. Others can be added.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Vanilice are small Serbian cookies: two halves held together by jam. The recipe is free, under the MIT licence.</p>
+  <p><a href="https://github.com/lazarigic/vanilice">Vanilice on GitHub</a></p>
+  <p class="brand" aria-hidden="true">Vanilice</p>
+</footer>
+<script src="site.js" type="module"></script>
+</body>
+</html>

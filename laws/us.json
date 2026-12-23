@@ -1,0 +1,53 @@
+{
+  "id": "US",
+  "name": "United States",
+  "gpc": true,
+  "established": {
+    "says": "State privacy laws look at whose data you hold and how large you are, not only at where the company is. Visitors in another state can bring in that state's law.",
+    "basis": "California Attorney General, CCPA questions and answers",
+    "url": "https://oag.ca.gov/privacy/ccpa"
+  },
+  "visitors": {
+    "says": "State privacy laws protect residents of the state, also from companies elsewhere that do business there. Most cover only larger companies. California starts at more than 25 million dollars of yearly revenue (adjusted for inflation), buying, selling or sharing the data of 100,000 residents or households, or half of the revenue from selling data. It counts Global Privacy Control as an opt-out. Texas has no such number, but mostly leaves out small businesses. A site for children under 13 also has the federal COPPA rule.",
+    "basis": "California Attorney General, Texas Attorney General, 16 CFR Part 312",
+    "url": "https://oag.ca.gov/privacy/ccpa"
+  },
+  "sources": [
+    {
+      "id": "us-california",
+      "title": "California Attorney General on the CCPA",
+      "url": "https://oag.ca.gov/privacy/ccpa",
+      "why": "Who the California law covers, and how opt-outs and browser signals count.",
+      "parts": [{"from": "Updated on", "to": "Related information"}]
+    },
+    {
+      "id": "us-california-rules",
+      "title": "California Privacy Protection Agency, rulemaking",
+      "url": "https://cppa.ca.gov/regulations/",
+      "why": "New and proposed regulations.",
+      "parts": [{"from": "Preliminary Rulemaking Activities", "to": "Conditions of Use"}]
+    },
+    {
+      "id": "us-texas",
+      "title": "Texas Attorney General on the Data Privacy and Security Act",
+      "url": "https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint/consumer-privacy-rights/texas-data-privacy-and-security-act",
+      "why": "A state law without a size limit, with an exception for small businesses.",
+      "parts": [{"from": "The Act grants Texas residents", "to": "PO Box 12548"}]
+    },
+    {
+      "id": "us-children",
+      "title": "COPPA rule for children under 13, versions",
+      "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-16.json?part=312",
+      "read": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312",
+      "why": "A new date means that the rule was changed.",
+      "parts": [{"from": "content_versions", "to": "\"meta\""}]
+    },
+    {
+      "id": "us-states",
+      "title": "IAPP tracker of state privacy laws",
+      "url": "https://iapp.org/resources/article/us-state-privacy-legislation-tracker/",
+      "why": "Only the date of the last update is compared. When it changes, look which state is new.",
+      "parts": [{"from": "Last updated", "to": "View Chart"}]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Copy to .github/workflows/law-watch.yml. Reads the laws every morning, keeps the saved texts in the repository,
+# and opens an issue when something changed. No AI and no secrets are needed.
+name: Law watch
+on:
+  schedule: [{cron: '17 6 * * *'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - id: watch
+        # 0 is no change, 2 is a new report, anything else is a fault and stops here.
+        run: |
+          code=0; npx vanilice watch || code=$?
+          if [ "$code" != 0 ] && [ "$code" != 2 ]; then exit "$code"; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # For an explanation, install Claude Code or Codex above, give the step your own API key as a secret,
+          # and add "--explain claude" or "--explain codex" to the command.
+      # The issue comes first. If it cannot be opened, nothing is saved and tomorrow's run finds the change again.
+      - if: steps.watch.outputs.code == '2'
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          report=$(ls -t vanilice-laws/reports/*.md | head -1)
+          { echo "The whole report is in $report"; echo; head -c 55000 "$report"; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Privacy law sources changed" --body-file "$RUNNER_TEMP/issue.md"
+      - run: |
+          git config user.name "law watch"
+          git config user.email "actions@users.noreply.github.com"
+          git add vanilice-laws
+          git diff --cached --quiet || { git commit -m "Law watch"; git push; }

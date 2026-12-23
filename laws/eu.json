@@ -1,0 +1,40 @@
+{
+  "id": "EU",
+  "name": "European Union and EEA",
+  "members": ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO"],
+  "established": {
+    "says": "GDPR covers a company with an establishment in the EU wherever the processing takes place. The text does not limit this to visitors from the EU.",
+    "basis": "GDPR, Article 3(1)",
+    "url": "https://eur-lex.europa.eu/eli/reg/2016/679/art_3/oj"
+  },
+  "visitors": {
+    "says": "GDPR also covers a company outside the EU that offers goods or services to people in the EU, or follows what they do there. Storing anything that the visitor did not ask for needs consent first.",
+    "basis": "GDPR, Article 3(2), and Directive 2002/58/EC, Article 5(3)",
+    "url": "https://eur-lex.europa.eu/eli/dir/2002/58/2009-12-19"
+  },
+  "sources": [
+    {
+      "id": "eu-versions",
+      "title": "Versions of the cookie directive and of GDPR",
+      "url": "https://publications.europa.eu/webapi/rdf/sparql?format=text%2Fcsv&query=PREFIX%20cdm%3A%20%3Chttp%3A%2F%2Fpublications.europa.eu%2Fontology%2Fcdm%23%3E%20SELECT%20DISTINCT%20%3Fversion%20WHERE%20%7B%20%3Fwork%20cdm%3Aresource_legal_id_celex%20%3Fversion%20.%20FILTER(STRSTARTS(STR(%3Fversion)%2C%20%2202002L0058%22)%20%7C%7C%20STRSTARTS(STR(%3Fversion)%2C%20%2202016R0679%22))%20%7D%20ORDER%20BY%20%3Fversion",
+      "read": "https://eur-lex.europa.eu/eli/dir/2002/58/2009-12-19",
+      "why": "A new line means that one of the two laws was changed.",
+      "parts": [{"from": "02002L0058"}]
+    },
+    {
+      "id": "eu-omnibus",
+      "title": "Digital Omnibus, the proposal that changes cookie rules",
+      "url": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)",
+      "why": "Every step of the proposal through the Parliament and the Council. Not a law yet.",
+      "parts": [{"from": "Key events", "to": "Technical information"}]
+    },
+    {
+      "id": "eu-edpb-news",
+      "title": "News of the European Data Protection Board",
+      "url": "https://www.edpb.europa.eu/feed/news_en",
+      "kind": "news",
+      "words": ["cookie", "consent", "eprivacy", "tracking", "omnibus", "guideline"],
+      "why": "Guidelines on consent and cookies are announced here."
+    }
+  ]
+}

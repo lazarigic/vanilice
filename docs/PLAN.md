@@ -117,3 +117,14 @@ no server for it.
 Register, `vanilice check`, scan the live site, theme, replace the loader, keep the site's own event code behind
 `onDecision`. Old answers are not carried over: visitors are asked once more, since the text they agreed to changes.
 Export the old platform's consent log first. Order: A, B, C, D, each with its owner's yes.
+
+## Law watch
+
+- `site.established` and `site.visitors` choose places from `laws/*.json`. A place names its members, the rule for a
+  company that has its seat there, the rule for a company that only has visitors there, and its sources.
+- A source is the text between two marks on a page, or news of a feed that mention a word. A missing mark, an odd answer
+  or an empty page is a failure, never "no change".
+- The report is written before the new text is saved, so a crash repeats a change instead of losing it.
+- An AI is asked only about a change that was already found, and it only explains. It runs in an empty folder without
+  tools, because the text comes from the web. It never changes the register.
+- There is no sign-in in Vanilice. The person signs in to Claude Code or Codex themselves.

@@ -7,4 +7,6 @@ const shared = {entryPoints: ['src/index.js'], bundle: true, minify: true, targe
 await Promise.all([
   build({...shared, format: 'iife', globalName: 'Vanilice', outfile: 'dist/vanilice.js'}),
   build({...shared, format: 'esm', outfile: 'dist/vanilice.mjs'}),
+  // The landing page, served by GitHub Pages from docs/.
+  build({...shared, entryPoints: ['site/main.js'], format: 'esm', outfile: 'docs/site.js'}),
 ]);

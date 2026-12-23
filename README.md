@@ -1,5 +1,7 @@
 # Vanilice
 
+[See it and try it](https://lazarigic.github.io/vanilice/)
+
 One file lists what your site stores in a visitor's browser. The consent banner, the cookie policy and the checks are
 all made from that file, so they cannot disagree.
 
@@ -13,18 +15,19 @@ policy, and the register is the jam.
 - When a visitor takes permission back, their cookies, localStorage and sessionStorage from your list are deleted.
 - English, Serbian Latin and Serbian Cyrillic are included. Other languages go in the register.
 - A scanner opens your live page and reports anything the register does not name.
+- A law watch reads the cookie and privacy rules of the countries you work in and reports what changed.
 
 Vanilice does not give legal advice. It shows and does what you wrote. Have a lawyer read the text.
 
 ## Start
 
 ```bash
-npm install vanilice
+npm install github:lazarigic/vanilice
 npx vanilice init      # writes vanilice.json, fill it in
 npx vanilice check
 ```
 
-On the page, in `<head>`, before any other tag:
+Copy `node_modules/vanilice/dist/vanilice.js` to your site. On the page, in `<head>`, before any other tag:
 
 ```html
 <script src="/vanilice.js"></script>
@@ -61,6 +64,7 @@ See [examples/starter.json](examples/starter.json) for a whole one.
 | Setting | Meaning |
 |---|---|
 | `site` | name, who is responsible (`controller`), `contact`, and the policy addresses per language |
+| `site.established`, `site.visitors` | where the company is and where its visitors are, as two-letter codes. Only the law watch uses them |
 | `languages` | the first one is used when the page's `lang` matches none |
 | `revision` | raise it when the list changes in a way visitors must agree to again |
 | `rememberDays` | how long an answer is kept, 180 by default, at most 365 |
@@ -82,6 +86,8 @@ npx vanilice freeze                       # save this revision before it goes li
 npx vanilice policy --out policy          # the cookie policy, HTML and JSON per language
 npx vanilice policy --out policy --check  # for CI: fails when the written policy is old
 npx vanilice scan https://example.com/    # needs: npm install --save-dev playwright
+npx vanilice laws                         # which laws to look at, and why
+npx vanilice watch                        # what changed in them since the last time
 ```
 
 `freeze` keeps a copy of every revision in `vanilice-revisions/`. Keep that folder in version control: it shows what
@@ -90,6 +96,54 @@ visitors were asked.
 `scan` visits with a clean browser twice: before an answer, and after "Reject all". With `--accept` it also accepts,
 which on a live site counts as a real visit in your statistics. It reads cookies, localStorage and sessionStorage, in
 frames too, but not IndexedDB, and only on the pages you name.
+
+## Law watch
+
+Which rules matter depends on where the company is and where its visitors are. Often both count: a company in the
+European Union has to follow GDPR for visitors from everywhere, and may also have to follow the law of the country it
+sells to. Say it in the register:
+
+```json
+"site": {"established": "BG", "visitors": ["US", "RS"]}
+```
+
+`npx vanilice laws` lists the laws to look at, each with its article and a link. `npx vanilice watch` reads those
+sources, compares them line by line with the texts in `vanilice-laws/`, and writes a report there when something
+changed. Keep that folder in version control.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | nothing to read. A source that failed today is named on the screen |
+| 2 | there is a new report: a change, or a source that has not been readable for three days |
+| 1 | the command could not run |
+
+There are sources for the EU, Bulgaria, Serbia and the United States. For another country, or to correct one, put a file
+like [laws/rs.json](laws/rs.json) in `vanilice-laws/own/`. Please send it here too.
+
+### An explanation in plain words
+
+This is optional. The watch itself uses no AI and costs nothing.
+
+```bash
+npx vanilice watch --explain claude --language sr-Latn   # or: --explain codex
+```
+
+Only when something changed, the changed lines and your list of services go to Claude Code or Codex, the official
+program on your computer, under your own account. Install it and sign in once, as you normally do. Vanilice has no
+sign-in of its own and never sees a password or a token. The program is started without tools, files and web, and if
+Codex uses a tool anyway, its answer is thrown away. The answer is
+marked as written by AI, and a quote that is not in the changed text is pointed out.
+
+### Every day
+
+On your own computer or server, with cron:
+
+```cron
+17 6 * * * cd /path/to/site && npx vanilice watch --explain claude || your-command-that-sends-a-message
+```
+
+On GitHub, copy [examples/law-watch.yml](examples/law-watch.yml). It opens an issue when there is a report. For an
+explanation there, use your own API key: a personal sign-in does not belong on a shared server.
 
 ## Options for `start`
 
@@ -132,7 +186,8 @@ companies do not follow Consent Mode by themselves: give each one a consent chec
 - Safari keeps cookies written by a page for at most 7 days, so Safari visitors are asked again sooner.
 - It does not block scripts you put on the page yourself. Load them from `onDecision`.
 - There is no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.
-- It does not follow changes in the law.
+- The law watch reports changes in the sources it knows. It can miss a change, and it never changes your register.
+- It does not decide which law applies to you. `laws` is a place to start.
 
 ## Development
 

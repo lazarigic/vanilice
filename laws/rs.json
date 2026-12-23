@@ -1,0 +1,38 @@
+{
+  "id": "RS",
+  "name": "Serbia",
+  "established": {
+    "says": "The data protection law covers a company with its seat in Serbia for its activities in Serbia. Storing data on a visitor's device needs consent after a clear notice, except what is needed for the connection or for a service the visitor asked for.",
+    "basis": "Zakon o zaštiti podataka o ličnosti, Article 3, and Zakon o elektronskim komunikacijama, Article 160",
+    "url": "https://www.paragraf.rs/propisi/zakon_o_zastiti_podataka_o_licnosti.html"
+  },
+  "visitors": {
+    "says": "The data protection law also covers a company without a seat in Serbia that offers goods or services to people in Serbia, or follows what they do there. Such a company must name a representative in Serbia, unless its processing is occasional, is unlikely to be a risk for people, and holds no large amount of sensitive data or data about convictions. The cookie rule asks for consent, except for what is needed for the connection or for a service the visitor asked for.",
+    "basis": "Zakon o zaštiti podataka o ličnosti, Articles 3 and 44, and Zakon o elektronskim komunikacijama, Article 160",
+    "url": "https://www.paragraf.rs/propisi/zakon_o_zastiti_podataka_o_licnosti.html"
+  },
+  "sources": [
+    {
+      "id": "rs-data-protection",
+      "title": "Zakon o zaštiti podataka o ličnosti",
+      "url": "https://www.paragraf.rs/propisi/zakon_o_zastiti_podataka_o_licnosti.html",
+      "why": "The whole data protection law. The publisher is private, Službeni glasnik is the official source.",
+      "parts": [{"from": "O ZAŠTITI PODATAKA O LIČNOSTI", "to": "Stupanje zakona na snagu"}]
+    },
+    {
+      "id": "rs-cookies",
+      "title": "Zakon o elektronskim komunikacijama, Article 160 (cookies)",
+      "url": "https://www.paragraf.rs/propisi/zakon-o-elektronskim-komunikacijama.html",
+      "why": "The Serbian cookie rule, and the line that shows if the law was amended.",
+      "parts": [{"from": "O ELEKTRONSKIM KOMUNIKACIJAMA", "to": "I UVODNE ODREDBE"}, {"from": "Tajnost elektronskih komunikacija", "to": "XVI NADZOR"}]
+    },
+    {
+      "id": "rs-commissioner-news",
+      "title": "News of the Commissioner (Poverenik)",
+      "url": "https://www.poverenik.rs/rss",
+      "kind": "news",
+      "words": ["колачић", "kolačić", "cookie", "пристан", "маркетинг", "закон о заштити", "електронск"],
+      "why": "Opinions and warnings of the Serbian authority."
+    }
+  ]
+}

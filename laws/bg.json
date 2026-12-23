@@ -1,0 +1,23 @@
+{
+  "id": "BG",
+  "name": "Bulgaria",
+  "established": {
+    "says": "The Bulgarian cookie rule binds the provider of an online service: clear information and a way to refuse. It carries the EU directive, which asks for consent, so ask first.",
+    "basis": "Electronic Commerce Act (ЗЕТ), Article 4a",
+    "url": "https://www.pravko.bg/law/9f03bdda-b0a2-4a4f-96b7-e6be2a31ba0f?article=4%D0%B0"
+  },
+  "visitors": {
+    "says": "The same rule may matter for a shop that targets people in Bulgaria. The directive does not say which country's version applies across borders, so ask a lawyer.",
+    "basis": "Electronic Commerce Act (ЗЕТ), Article 4a",
+    "url": "https://www.pravko.bg/law/9f03bdda-b0a2-4a4f-96b7-e6be2a31ba0f?article=4%D0%B0"
+  },
+  "sources": [
+    {
+      "id": "bg-cookies",
+      "title": "Electronic Commerce Act, Article 4a (cookies)",
+      "url": "https://www.pravko.bg/law/9f03bdda-b0a2-4a4f-96b7-e6be2a31ba0f?article=4%D0%B0",
+      "why": "The Bulgarian cookie rule. The publisher is private, the State Gazette is the official source.",
+      "parts": [{"from": "Доставчикът на услуги на информационното общество съхранява", "to": "Съдържание на акта"}]
+    }
+  ]
+}

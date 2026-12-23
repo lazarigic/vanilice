@@ -12,11 +12,11 @@
     "./register": "./src/register.js",
     "./dist/*": "./dist/*"
   },
-  "files": ["bin", "dist", "src", "examples/starter.json"],
+  "files": ["bin", "dist", "laws", "src", "examples/starter.json"],
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node --test --test-concurrency=4 test/*.test.mjs",
-    "prepack": "node build.mjs"
+    "prepare": "node build.mjs"
   },
   "keywords": ["cookie", "consent", "gdpr", "eprivacy", "consent-mode", "gpc", "banner", "cookie-policy"],
   "devDependencies": {"esbuild": "0.28.2", "playwright": "1.61.0"},

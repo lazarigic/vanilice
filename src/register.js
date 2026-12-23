@@ -53,10 +53,13 @@ export function loadRegister(raw) {
   };
 
   const site = isObject(raw.site) ? raw.site : {};
-  known(site, ['name', 'controller', 'contact', 'policyUrl', 'privacyUrl'], 'site');
+  known(site, ['name', 'controller', 'contact', 'policyUrl', 'privacyUrl', 'established', 'visitors'], 'site');
   need(isText(site.name), 'site.name is missing');
   need(isText(site.controller), 'site.controller is missing: say who is responsible for the data');
   need(isText(site.contact) && safeUrl(site.contact.includes('@') ? 'mailto:' + site.contact : site.contact), 'site.contact must be an email or an address of a page');
+  const country = code => typeof code === 'string' && /^[A-Z]{2}$/.test(code);
+  need(site.established === undefined || country(site.established), 'site.established must be the two-letter code of the country of the company, like "BG"');
+  need(list(site.visitors, 'site.visitors').every(country), 'site.visitors must hold two-letter codes of countries, like "US", or "EU"');
   perLanguage(site.policyUrl, 'site.policyUrl', safeUrl, 'address');
   perLanguage(site.privacyUrl, 'site.privacyUrl', safeUrl, 'address');
 
