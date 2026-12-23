@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://lazarigic.github.io/vanilice/"><img src="docs/readme/hero.webp" width="100%" alt="Vanilice, with a smiling cookie: two round halves and jam between them"></a>
+  <a href="https://vanilice.lazarigic.com/"><img src="docs/readme/hero.webp" width="100%" alt="Vanilice, with a smiling cookie: two round halves and jam between them"></a>
 </p>
 
 <h1 align="center">The cookie banner and the cookie policy, from one file</h1>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lazarigic.github.io/vanilice/"><b>Try it</b></a> &nbsp;·&nbsp;
+  <a href="https://vanilice.lazarigic.com/"><b>Try it</b></a> &nbsp;·&nbsp;
   <a href="#start-without-npm"><b>Get started</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/lazarigic/vanilice/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="#what-it-cannot-do"><b>What it cannot do</b></a> &nbsp;·&nbsp;
@@ -32,7 +32,7 @@ site stores in a visitor's browser.
 
 The banner, the policy and the checks are all made from that file, so they cannot disagree.
 
-[Try it on the page](https://lazarigic.github.io/vanilice/#try): change the name, the term or the language, and look at
+[Try it on the page](https://vanilice.lazarigic.com/#try): change the name, the term or the language, and look at
 both halves.
 
 > Vanilice does not give legal advice. It shows and does what you wrote. Have a lawyer read the text.
@@ -54,9 +54,9 @@ both halves.
 </table>
 
 <p align="center">
-  <a href="https://lazarigic.github.io/vanilice/#look"><img src="docs/readme/themes.webp" width="820" alt="The same banner in four themes: light, dark, vanilice and ink. Reject all and Accept all are equal in each"></a>
+  <a href="https://vanilice.lazarigic.com/#look"><img src="docs/readme/themes.webp" width="820" alt="The same banner in four themes: light, dark, vanilice and ink. Reject all and Accept all are equal in each"></a>
 </p>
-<p align="center"><sub>The fifth theme, <code>auto</code>, is light or dark as the visitor's system. <a href="https://lazarigic.github.io/vanilice/#look">Try them on.</a></sub></p>
+<p align="center"><sub>The fifth theme, <code>auto</code>, is light or dark as the visitor's system. <a href="https://vanilice.lazarigic.com/#look">Try them on.</a></sub></p>
 
 ## Start without npm
 
@@ -312,7 +312,7 @@ visitor agrees to.
 Vanilice.start(cookieRegister, {theme: 'dark', position: 'bottom-right'});
 ```
 
-Your own colours win over any theme. [The fitting room](https://lazarigic.github.io/vanilice/#look) writes this for you and
+Your own colours win over any theme. [The fitting room](https://vanilice.lazarigic.com/#look) writes this for you and
 says when a colour is hard to read:
 
 ```css
