@@ -6,7 +6,7 @@
 /* A box of cookies: pink board, red print, powdered sugar at the edges, the facts on the back. */
 :root { --pink: #ffb7cd; --jam: #d3122f; --sugar: #fff; --dough: #f5c46b; --ink: #3a0713; --blue: #1f3fc4; --gutter: clamp(20px, 5vw, 72px); --edge: 26px; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-color: var(--jam) var(--pink); }
 body { margin: 0; background: var(--sugar); color: var(--ink); font: 400 18px/1.6 Onest, system-ui, sans-serif; }
 h1, h2, .brand, caption { font-family: 'Bagel Fat One', Onest, system-ui, sans-serif; font-weight: 400; }
 h1, h2 { margin: 0; line-height: 1.08; text-wrap: balance; }
@@ -20,9 +20,10 @@ a { color: inherit; text-underline-offset: .2em; }
 .skip:focus { left: 12px; top: 12px; }
 
 .box { position: relative; background: var(--pink); }
-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; padding: 14px var(--gutter) 0; }
-nav a { padding-block: 10px; font-weight: 600; text-decoration: none; }
-nav a:hover { text-decoration: underline; }
+/* The letters of the brand are taller than their line. Without this they lie over the links next to them and take the clicks. */
+.brand { pointer-events: none; }
+nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; padding: 14px var(--gutter) 0; }
+nav a { padding: 10px 14px; border-radius: 25px; font-weight: 600; text-decoration: none; }
 
 .hero { position: relative; display: grid; grid-template-columns: 1fr clamp(320px, 38vw, 580px) 1fr; column-gap: 28px; align-items: end; max-width: 1600px; margin: 0 auto; padding: 0 var(--gutter) 76px; outline: 0; }
 .hero .brand { grid-column: 1 / -1; color: var(--jam); font-size: clamp(76px, 26.6vw, 440px); line-height: .92; text-align: center; white-space: nowrap; margin-inline: calc(var(--gutter) * -1); }
@@ -64,13 +65,17 @@ main > section { padding: 84px max(var(--gutter), (100% - 1400px) / 2) 0; }
 #jam input:not([type=checkbox]), select { min-height: 44px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--sugar); color: var(--ink); font: inherit; font-size: 16px; }
 #jam input[name=name] { width: 10.5em; }
 #jam .check, .check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+.check input { appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 3px solid var(--ink); border-radius: 8px; background: var(--sugar); }
+.check input:checked { background: var(--dough); }
+.check input:checked::before { content: ''; width: 6px; height: 11px; margin-top: -3px; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; }
+select, .check, .check input { cursor: pointer; }
+#jam select, #places select { appearance: none; padding-right: 40px; background: var(--sugar) url(arrow.svg) right 14px center / 14px auto no-repeat; }
 #jam :focus-visible { outline-color: var(--sugar); }
 
 #banner-half > #vanilice { --vanilice-bg: var(--sugar); --vanilice-text: var(--ink); --vanilice-accent: var(--jam); --vanilice-line: #8d5a66; --vanilice-font: Onest, system-ui, sans-serif; --vanilice-radius: 16px; --vanilice-button-radius: 23px; position: static; }
 #banner-half > #vanilice::part(banner) { position: static; width: auto; max-height: none; box-shadow: none; }
 
-#policy-half { height: 236px; margin-top: 10px; padding: 4px 18px 18px; overflow: auto; border: 1px solid #8d5a66; border-radius: 16px; background: var(--sugar); font-size: 16px; line-height: 1.5; }
+#policy-half { height: 236px; margin-top: 10px; padding: 4px 18px 18px; overflow: auto; scrollbar-color: var(--jam) transparent; border: 1px solid #8d5a66; border-radius: 16px; background: var(--sugar); font-size: 16px; line-height: 1.5; }
 #policy-half h2 { margin-top: 16px; font: 700 20px/1.3 Onest, sans-serif; }
 #policy-half h3 { margin-top: 10px; font-size: 17px; }
 #policy-half p { margin-top: 6px; }
@@ -103,7 +108,14 @@ main > .look { position: relative; display: grid; grid-template-columns: minmax(
 .colours legend { grid-column: 1 / -1; }
 .colours label { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; }
 .colours input[type=color] { width: 58px; height: 46px; padding: 4px; border: 3px solid var(--ink); border-radius: 12px; background: var(--sugar); cursor: pointer; }
-.colours input[type=range] { flex: 1; min-width: 80px; height: 44px; accent-color: var(--jam); cursor: pointer; }
+.colours input::-webkit-color-swatch-wrapper { padding: 0; }
+.colours input::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.colours input::-moz-color-swatch { border: 0; border-radius: 5px; }
+.colours input[type=range] { appearance: none; flex: 1; min-width: 80px; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.colours input::-webkit-slider-runnable-track { height: 14px; border: 3px solid var(--ink); border-radius: 7px; background: var(--sugar); }
+.colours input::-moz-range-track { box-sizing: border-box; height: 14px; border: 3px solid var(--ink); border-radius: 7px; background: var(--sugar); }
+.colours input::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -11px; border: 3px solid var(--ink); border-radius: 50%; background: var(--jam); }
+.colours input::-moz-range-thumb { box-sizing: border-box; width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 50%; background: var(--jam); }
 #contrast { min-height: 3.2em; font-weight: 600; }
 #contrast.weak { color: #8f0a1f; }
 /* `transform` makes this window the screen for the banner inside it. */
@@ -116,7 +128,7 @@ main > .look { position: relative; display: grid; grid-template-columns: minmax(
 .tray i { height: 74px; border: 3px solid var(--ink); border-radius: 37px; background: linear-gradient(var(--sugar) 36%, var(--dough) 36% 48%, var(--jam) 48% 60%, var(--dough) 60%); }
 #look-said { min-height: 3.2em; margin-top: 12px; }
 .result { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px 28px; }
-.result pre { margin-top: 0; }
+.result .code { margin-top: 0; }
 .result > :is(h3, p) { grid-column: 1 / -1; }
 
 .inside { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(32px, 7vw, 110px); align-items: center; }
@@ -136,7 +148,6 @@ main > .laws { position: relative; display: grid; grid-template-columns: minmax(
 #places > label, legend { padding: 0; font-weight: 700; }
 #places select { width: min(100%, 300px); font-size: 18px; }
 fieldset { margin: 14px 0 0; padding: 0; border: 0; }
-.laws .check input { accent-color: var(--jam); }
 #laws-found { margin: 0; padding: 0; list-style: none; color: var(--ink); }
 #laws-found li { padding: 22px 28px; border: 4px solid var(--ink); background: var(--sugar); }
 #laws-found li + li { margin-top: -4px; }
@@ -155,7 +166,7 @@ fieldset { margin: 14px 0 0; padding: 0; border: 0; }
 figure { margin: 0; }
 figcaption, figure > p { font-size: 16px; }
 figure > p { margin-top: 12px; }
-pre { margin: 10px 0 0; padding: 22px 24px; overflow: auto; border-radius: 18px; background: var(--ink); color: var(--sugar); font: 400 16px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+pre { margin: 10px 0 0; padding: 22px 24px; overflow: auto; scrollbar-color: var(--pink) transparent; border-radius: 18px; background: var(--ink); color: var(--sugar); font: 400 16px/1.6 ui-monospace, Menlo, Consolas, monospace; }
 figure pre { white-space: pre-wrap; }
 del, ins { text-decoration: none; }
 del { color: #ff9db6; } ins { color: #ffd98c; }
@@ -169,10 +180,12 @@ del { color: #ff9db6; } ins { color: #ffd98c; }
 .settings div { display: grid; grid-template-columns: 11em 1fr; gap: 0 20px; padding: 11px 20px; }
 .settings div + div { border-top: 2px solid var(--ink); }
 .settings dt { font-weight: 700; } .settings dd { margin: 0; }
-.code { position: relative; max-width: 860px; }
+.code { position: relative; max-width: 860px; margin-top: 10px; border-radius: 18px; background: var(--ink); }
+/* Kept away from the round corners, so the scrollbar does not run into them. */
+.code pre { margin: 0 12px; padding-inline: 12px; border-radius: 0; background: none; }
 .code button { position: absolute; top: 12px; right: 12px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--sugar); border-radius: 22px; background: var(--ink); color: var(--sugar); font: inherit; font-size: 16px; cursor: pointer; }
-.code pre { padding-right: 110px; }
-.ways .code pre, .code.tall pre { padding-top: 66px; padding-right: 24px; }
+.code pre { padding-right: 98px; }
+.ways .code pre, .code.tall pre { padding-top: 66px; padding-right: 12px; }
 .limits ul { max-width: 44em; margin: 12px 0 0; padding-left: 1.2em; }
 .limits li { margin-top: 8px; }
 footer { position: relative; margin-top: 110px; padding: 76px var(--gutter) 0; overflow: hidden; background: var(--jam); color: var(--sugar); text-align: center; }
@@ -192,7 +205,8 @@ footer .brand { height: .74em; margin-inline: calc(var(--gutter) * -1); color: v
 @media (max-width: 620px) {
   :root { --edge: 18px; }
   body { font-size: 17px; }
-  nav { gap: 0 13px; font-size: 16px; }
+  nav { gap: 0; padding-inline: 8px; font-size: 16px; }
+  nav a { padding-inline: 8px; }
   .hero { grid-template-columns: 1fr; }
   .hero .pitch { grid-column: 1; grid-row: 4; }
   .badge { top: 36vw; right: 3vw; width: 92px; }
@@ -205,6 +219,18 @@ footer .brand { height: .74em; margin-inline: calc(var(--gutter) * -1); color: v
   #jam { padding-inline: 18px; border-radius: 30px; }
   .facts { rotate: none; } .facts :is(th, td) { padding-inline: 14px; }
   #laws-found li { padding-inline: 20px; }
-  .code pre { padding-top: 66px; padding-right: 24px; }
+  .code pre { padding-top: 66px; padding-right: 12px; }
 }
+/* The demo banners bring their own colours, for the scrollbar too. */
+#banner-half > #vanilice, #vanilice-model { scrollbar-color: var(--accent) transparent; }
+@media (hover: hover) {
+  nav a:hover { background: var(--sugar); box-shadow: inset 0 0 0 3px var(--ink); }
+  .button:hover { background: var(--ink); }
+  .button.quiet:hover, .chips input:not(:checked):hover + span { background: var(--pink); color: var(--ink); }
+  .code button:hover { background: var(--sugar); color: var(--ink); }
+  #policy-half button:hover { background: var(--pink); }
+  :is(main, footer) a:not(.button):hover { text-decoration-thickness: 3px; }
+}
+/* High contrast modes choose the colours, so there the system draws the controls. */
+@media (forced-colors: active) { select, .check input, .colours input[type=range] { appearance: auto; } .check input::before { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

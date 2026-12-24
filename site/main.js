@@ -50,7 +50,12 @@ find('#cookie').addEventListener('click', event => {
   // The policy links of an invented shop lead to the policy on this page.
   if (target.closest?.('a')?.getAttribute('href')?.startsWith('/')) {
     event.preventDefault();
+    said.textContent = 'On your site this opens the policy. Here it is right below.';
+    bottom.scrollTop = 0;
     bottom.focus();
+    if (reduced) return;
+    bottom.classList.add('fresh');
+    bottom.addEventListener('animationend', () => bottom.classList.remove('fresh'), {once: true});
   }
 });
 draw();
@@ -71,7 +76,9 @@ model.showBanner();
 const figure = find('#stage').firstElementChild;
 figure.id = 'vanilice-model';
 figure.addEventListener('click', event => {
-  if (event.composedPath()[0].closest?.('a')) event.preventDefault();
+  if (!event.composedPath()[0].closest?.('a')) return;
+  event.preventDefault();
+  lookSaid.textContent = 'On your site this opens your own policy page.';
 });
 const fair = lookSaid.textContent;
 const roomy = matchMedia('(min-width: 700px) and (min-height: 600px)');

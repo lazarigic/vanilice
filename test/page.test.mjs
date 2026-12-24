@@ -66,4 +66,23 @@ describe('the landing page', {concurrency: 4}, () => {
     assert.equal(await page.locator('#look-own').isVisible(), false);
     await context.close();
   });
+
+  // The letters of the brand once lay over the menu and took every click.
+  for (const width of [1440, 390]) test(`every link and button can be clicked at ${width}`, async () => {
+    const {context, page} = await visit(width, {reducedMotion: 'reduce'});
+    const controls = page.locator('a:visible:not(.skip), button:visible, input:visible, select:visible');
+    const count = await controls.count();
+    assert.ok(count > 40, `only ${count} controls`);
+    for (let i = 0; i < count; i++) await controls.nth(i).click({trial: true, timeout: 2000});
+    for (const [name, id] of [['Try it', 'try'], ['Themes', 'look'], ['Laws', 'laws'], ['Get started', 'start']]) {
+      await page.locator('nav').getByRole('link', {name}).click();
+      const top = await page.locator('#' + id).evaluate(node => node.getBoundingClientRect().top);
+      assert.ok(Math.abs(top) < 2, `${name} stops at ${top}`);
+    }
+    await page.locator('#vanilice section a').first().click();
+    assert.match(await page.locator('#said').innerText(), /right below/);
+    await page.locator('#vanilice-model section a').first().click();
+    assert.match(await page.locator('#look-said').innerText(), /your own policy page/);
+    await context.close();
+  });
 });
