@@ -30,6 +30,8 @@ export default {
   changeTitle: 'Antwort ändern',
   changeText: 'Sie können Ihre Erlaubnis jederzeit ändern oder widerrufen. Beim Widerruf werden die hier aufgeführten Daten gelöscht, soweit eine Website das kann. Cookies anderer Websites können Sie nur in den Einstellungen Ihres Browsers löschen.',
   answerKept: 'Wir merken uns Ihre Antwort so lange: {days}. Danach fragen wir erneut. Wir fragen auch dann, wenn sich diese Liste wesentlich ändert.',
+  answerProof: 'Als Nachweis speichern wir Ihre Antwort auch bei uns, und zwar so lange: {days}. Gespeichert werden ihre Nummer, die Nummer Ihrer vorherigen Antwort, die Zeit, die Sprache, die Version dieser Liste, Ihre Auswahl und ob Ihr Browser das Signal Global Privacy Control gesendet hat. Ihren Namen und Ihre IP-Adresse speichern wir nicht dazu. Die Nummer steht in den Einstellungen.',
+  answerNumber: 'Nummer Ihrer Antwort',
   gpcTitle: 'Signale Ihres Browsers',
   gpcText: 'Wenn Ihr Browser das Signal Global Privacy Control sendet, bleibt Folgendes aus, egal was Sie wählen: {purposes}.',
   beforeConsentTitle: 'Was vor Ihrer Antwort gesendet wird',

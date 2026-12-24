@@ -1,8 +1,9 @@
-import {forgetAnswer, grantedBy, locked, readAnswer, writeAnswer} from './answer.js';
+import {forgetAnswer, grantedBy, lastNumber, locked, readAnswer, writeAnswer} from './answer.js';
 import {clearStores} from './clear.js';
 import {createDialog} from './dialog.js';
 import {createMarkup} from './markup.js';
 import {loadRegister, signals} from './register.js';
+import {createProof} from './proof-send.js';
 import {positions, themeNames} from './themes.js';
 import {builtIn} from './words.js';
 
@@ -111,19 +112,26 @@ export function start(raw, options = {}) {
 
   const channel = typeof browser.BroadcastChannel === 'function' ? new browser.BroadcastChannel('vanilice:' + register.cookieName) : null;
 
+  const proof = register.proof && createProof(register, browser);
+
   function decide(chosen, action) {
     const allowed = askable().map(({id}) => id).filter(id => chosen.includes(id));
-    const answer = {v: 1, revision: register.revision, at: Date.now(), allowed};
+    const now = Date.now();
+    const next = grantedBy(register, {allowed}, gpc());
+    const previous = register.proof && lastNumber(register, document);
+    const record = {id: receiptId(browser), ...(previous && {previous}), answered: new Date(now).toISOString(), revision: register.revision, language, action, gpc: gpc(), granted: next};
+    // The visitor keeps the number only when the site keeps proof, because only then can anyone look it up.
+    const answer = {v: 1, revision: register.revision, at: now, allowed, ...(register.proof && {id: record.id})};
     const kept = writeAnswer(register, browser, answer);
     // An answer that cannot be remembered cannot be proven or withdrawn later, so it opens nothing.
     if (!kept) forgetAnswer(register, browser);
-    const next = grantedBy(register, kept ? answer : null, gpc());
     if (kept) {
       channel?.postMessage('changed');
-      call(onReceipt, {id: receiptId(browser), at: new Date(answer.at).toISOString(), revision: register.revision, language, action, gpc: gpc(),
-        granted: next, refused: register.categories.map(({id}) => id).filter(id => !next.includes(id))});
+      proof?.save(record);
+      const {answered, ...rest} = record;
+      call(onReceipt, {...rest, granted: [...next], at: answered, refused: register.categories.map(({id}) => id).filter(id => !next.includes(id))});
     }
-    apply(next, true);
+    apply(kept ? next : required, true);
     if (kept || !allowed.length) dialog.finish();
     else dialog.warn();
   }
@@ -163,9 +171,11 @@ export function start(raw, options = {}) {
     call(onDecision, {granted: [...granted], fresh: false, withdrawn: []});
   }
   tagManager();
+  proof?.sendWaiting();
 
   const isLocked = category => locked(category, gpc());
-  dialog = createDialog({register, language, document, decide, askable, granted: () => granted, isLocked, theme, position});
+  dialog = createDialog({register, language, document, decide, askable, granted: () => granted, isLocked, theme, position,
+    number: () => register.proof && readAnswer(register, document)?.id});
   markup = createMarkup({register, language, document, theme, isLocked, settings: dialog.open, paused: () => leaving,
     // Asked at the moment of loading, so an answer that ended a second ago in another tab counts.
     isOn: id => granted.includes(id) && grantedBy(register, readAnswer(register, document), gpc()).includes(id),
@@ -185,10 +195,14 @@ export function start(raw, options = {}) {
     event.preventDefault();
     dialog.open();
   });
+  const again = () => {
+    reconcile();
+    proof?.sendWaiting();
+  };
   channel?.addEventListener('message', reconcile);
-  document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'visible') reconcile()});
+  document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'visible') again()});
   browser.addEventListener('pageshow', event => {if (event.persisted) reconcile()});
-  setInterval(reconcile, 60_000);
+  setInterval(again, 60_000);
 
   running = {
     language,

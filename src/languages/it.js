@@ -30,6 +30,8 @@ export default {
   changeTitle: 'Cambia la tua risposta',
   changeText: 'Puoi cambiare o ritirare il permesso in qualsiasi momento. Quando lo ritiri, i dati di questo elenco vengono cancellati, per quanto un sito possa farlo. I cookie impostati da altri siti si possono cancellare solo nelle impostazioni del browser.',
   answerKept: 'Ricordiamo la tua risposta per {days}, poi te lo chiediamo di nuovo. Lo chiediamo anche quando questo elenco cambia in modo importante.',
+  answerProof: 'Come prova conserviamo anche la tua risposta per {days}: il suo numero, il numero della tua risposta precedente, l’ora, la lingua, la versione di questo elenco, che cosa hai scelto e se il tuo browser ha inviato il segnale Global Privacy Control. Non conserviamo insieme il tuo nome o il tuo indirizzo IP. Il numero è visibile nelle impostazioni.',
+  answerNumber: 'Numero della tua risposta',
   gpcTitle: 'Segnali del tuo browser',
   gpcText: 'Se il tuo browser invia il segnale Global Privacy Control, quanto segue resta disattivato qualunque cosa tu scelga: {purposes}.',
   beforeConsentTitle: 'Che cosa viene inviato prima della tua risposta',

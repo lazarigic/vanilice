@@ -17,7 +17,7 @@
   <a href="CHANGELOG.md"><b>Changes</b></a>
 </p>
 
-<p align="center"><sub>11.5 KB compressed &nbsp;·&nbsp; no dependencies &nbsp;·&nbsp; 7 languages &nbsp;·&nbsp; MIT</sub></p>
+<p align="center"><sub>12 KB compressed &nbsp;·&nbsp; no dependencies &nbsp;·&nbsp; 7 languages &nbsp;·&nbsp; MIT</sub></p>
 
 <br>
 
@@ -49,6 +49,7 @@ both halves.
   <tr><td><b>A real way back</b></td><td>When a visitor takes permission back, their cookies, localStorage and sessionStorage from your list are deleted.</td></tr>
   <tr><td><b>Your look</b></td><td>Five themes, four places on the screen, and your own colours.</td></tr>
   <tr><td><b>Your language</b></td><td>English is inside. Bulgarian, French, German, Italian, Serbian (Latin and Cyrillic) and Spanish are small files that you add. Any other goes in the register.</td></tr>
+  <tr><td><b>Proof</b></td><td>If you want, each answer is also saved on your own server, and one command finds it again.</td></tr>
   <tr><td><b>A scanner</b></td><td>It opens your live page and reports anything the register does not name.</td></tr>
   <tr><td><b>A law watch</b></td><td>It reads the cookie and privacy rules of your countries and reports what changed.</td></tr>
 </table>
@@ -165,6 +166,7 @@ The register is the file `vanilice.json`. See [examples/starter.json](examples/s
 | `languages` | the first one is used when the page's `lang` matches none |
 | `revision` | raise it when the list changes in a way visitors must agree to again |
 | `rememberDays` | how long an answer is kept, 180 by default, at most 365 |
+| `proof` | where answers are saved on your own server, and for how long. See [Proof of consent](#proof-of-consent) |
 | `retired` | cookies of an old tool, deleted on every visit |
 | `categories` | `required`, the Consent Mode signals it opens, and `gpc: true` when the browser signal turns it off |
 | `services` | who, why, which hosts, and every stored item with its purpose and term |
@@ -217,6 +219,8 @@ npx vanilice freeze                       # save this revision before it goes li
 npx vanilice policy --out policy          # the cookie policy, HTML and JSON per language
 npx vanilice policy --out policy --check  # for CI: fails when the written policy is old
 npx vanilice scan https://example.com/    # needs: npm install --save-dev playwright
+npx vanilice collect                      # a small server that saves proof of each answer
+npx vanilice proof <number>               # what one visitor answered, and what they were asked
 npx vanilice laws                         # which laws to look at, and why
 npx vanilice watch                        # what changed in them since the last time
 ```
@@ -227,6 +231,75 @@ visitors were asked.
 `scan` visits with a clean browser twice: before an answer, and after "Reject all". With `--accept` it also accepts,
 which on a live site counts as a real visit in your statistics. It reads cookies, localStorage and sessionStorage, in
 frames too, but not IndexedDB, and only on the pages you name.
+
+## Proof of consent
+
+GDPR asks you to be able to show that a visitor agreed. Say in the register where answers go and how long you keep them:
+
+```json
+"proof": {"url": "/api/consent", "keepDays": 1095}
+```
+
+Then every new answer, a no as well, is also sent to that address on your own site, and to nobody else. The policy says so in every
+language, and the visitor sees the number of the answer at the bottom of the settings.
+
+What is saved: the number, the number of the answer before it, the time, the revision of your list, the language, which button
+it was, what was allowed and refused, and whether the browser sent Global Privacy Control. No name, address or IP.
+
+**If your server runs Node** and has a disk that stays, start the small receiver next to your site, and let your web server pass the
+address to it:
+
+```bash
+npx vanilice freeze
+npx vanilice collect --port 8787     # writes to vanilice-proof/, and deletes answers after keepDays
+```
+
+```nginx
+location = /api/consent { proxy_pass http://127.0.0.1:8787; }
+```
+
+**If your site has its own server code** (Astro, Next.js, SvelteKit, Vercel, Bun, Deno), make a route and save the record in your
+database:
+
+```js
+import {proofHandler} from 'vanilice/proof';
+import register from './vanilice.json';
+
+const handle = proofHandler(register, {
+  save: record => db.insert('consent', record),   // your own database
+});
+
+export const POST = ({request}) => handle(request);   // Astro and SvelteKit
+// export const POST = handle;                        // Next.js. Bun and Deno: handle(request)
+```
+
+In Astro add `export const prerender = false`. A record can arrive twice, so make `id` unique and keep the first. Delete a record
+yourself after the day in `keepUntil`. In a Node server you can use files instead: `saveTo('vanilice-proof')` from `vanilice/proof/node`, and `nodeListener` there fits `node:http` and Express.
+When you raise the revision, pass the lists before it in `older`, for pages that are still open.
+
+**When somebody asks**, take the number from their settings:
+
+```bash
+npx vanilice proof 3f0c9a1be27d45c8a6610f7be2d9c054
+```
+
+It prints that answer, the other answers linked to it, and what was on the list each time.
+
+<details>
+<summary><b>What to know before you turn it on</b></summary>
+
+- The number is in the visitor's cookie. When they delete it, or use another browser, nobody can tell which record is theirs.
+- A record waits in the visitor's localStorage (`vanilice-proof-…`) until your server has it, and every page they open tries
+  again. Someone who never comes back cannot send it. `answered` is the visitor's clock, `at` is the time of your server.
+- `keepUntil` follows the term in the list that the visitor read. A new `keepDays` counts for new answers only.
+- The address is open to everyone, like the banner. It takes only answers that your banner could give, at most 600 a minute
+  (`perMinute`), and only from pages of your site. A program can still send invented ones, so limit it in your web server too.
+- Your web server may write IP addresses in its own log. That is outside Vanilice.
+- Keep `vanilice-proof/` out of the public folder of your site, and make copies of it. It is not meant for git.
+- How long to keep proof is a question for your lawyer. `keepDays` must be at least `rememberDays`.
+- With a strict CSP you need `connect-src 'self'`.
+
+</details>
 
 ## Law watch
 
@@ -295,7 +368,7 @@ explanation there, use your own API key: a personal sign-in does not belong on a
 | `gtm` | none | `{id, load}`. `load: 'after-consent'` (default) or `'always'` |
 | `reloadOnWithdrawal` | `true` | a script that already runs cannot be stopped, only left behind |
 | `onDecision` | none | called for a remembered answer (`fresh: false`) and for a new one (`fresh: true`), never before an answer |
-| `onReceipt` | none | called once per new answer, for your own log. It has no name, address or IP |
+| `onReceipt` | none | called once per new answer, for your own code. It has no name, address or IP. To save answers, use [`proof`](#proof-of-consent) |
 
 `start` returns `{granted(id), open(), reset(), language}`.
 
@@ -342,7 +415,7 @@ own colours that is up to you. Please do not use `::part` to make one answer wea
 - It asks first everywhere. There is no opt-out mode for visitors from the United States.
 - It does not find out where a visitor is, so every visitor gets the same question.
 - One answer counts for one host name. `www.example.com` and `shop.example.com` ask separately.
-- It keeps no log of answers on a server. `onReceipt` gives you a record to send to your own.
+- It keeps no log of answers for you. With `proof` your own server does, and a site without a server cannot.
 - There is no IAB TCF. Sites that show ads through AdSense, Ad Manager or AdMob in Europe need a certified tool.
 - The law watch reports changes in the sources it knows. It can miss a change, and it never changes your register.
 - It does not decide which law applies to you. `laws` is a place to start.

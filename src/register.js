@@ -1,4 +1,4 @@
-import {builtIn, wordKeys} from './words.js';
+import {builtIn, proofKeys, wordKeys} from './words.js';
 
 export const signals = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization', 'functionality_storage', 'personalization_storage'];
 const storeTypes = ['cookie', 'localStorage', 'sessionStorage'];
@@ -41,7 +41,7 @@ export function loadRegister(raw, words = builtIn) {
     for (const key of Object.keys(object)) need(keys.includes(key), `${where}: "${key}" is not a known setting`);
   };
   const list = (value, where) => value === undefined ? [] : need(Array.isArray(value), `${where} must be a list`) ? value : [];
-  known(raw, ['$schema', 'site', 'languages', 'revision', 'rememberDays', 'cookieName', 'retired', 'categories', 'services', 'text'], 'top level');
+  known(raw, ['$schema', 'site', 'languages', 'revision', 'rememberDays', 'cookieName', 'proof', 'retired', 'categories', 'services', 'text'], 'top level');
 
   const languages = list(raw.languages, 'languages');
   need(languages.length > 0 && languages.every(isText), 'languages must name at least one language');
@@ -69,6 +69,16 @@ export function loadRegister(raw, words = builtIn) {
   const cookieName = raw.cookieName ?? 'vanilice';
   need(/^[A-Za-z0-9_-]+$/.test(cookieName), 'cookieName may hold only letters, digits, _ and -');
 
+  // Where the site keeps proof of each answer. Only a path on the same site, so the answer goes to nobody else.
+  let proof;
+  if (raw.proof !== undefined && need(isObject(raw.proof), 'proof must be an object with url and keepDays')) {
+    proof = {url: raw.proof.url, keepDays: raw.proof.keepDays};
+    known(raw.proof, ['url', 'keepDays'], 'proof');
+    // Written exactly as a browser sends it, so the server can compare it.
+    need(safeUrl(proof.url) && /^\//.test(proof.url) && new URL(proof.url, 'https://site.example').pathname === proof.url, 'proof.url must be a path on this site, like "/api/consent"');
+    need(Number.isInteger(proof.keepDays) && proof.keepDays >= rememberDays && proof.keepDays <= 3650, 'proof.keepDays must be a whole number, not less than rememberDays and at most 3650');
+  }
+
   const pattern = (value, where) => need(isText(value) && /^[^\s;=,*]+\*?$/.test(value), `${where}: "${value}" must be a name, or its beginning followed by one *`);
 
   const text = {};
@@ -83,7 +93,7 @@ export function loadRegister(raw, words = builtIn) {
     }
     known(own, [...wordKeys, 'categories'], `text.${language}`);
     text[language] = {...words[language], ...own, categories: {...words[language]?.categories, ...own.categories}};
-    if (!wordless.includes(language)) for (const key of wordKeys) need(isText(text[language][key]), `text.${language}.${key} is missing`);
+    if (!wordless.includes(language)) for (const key of wordKeys) if (proof || !proofKeys.includes(key)) need(isText(text[language][key]), `text.${language}.${key} is missing`);
   }
 
   const categories = list(raw.categories, 'categories').filter(isObject).map(category => {
@@ -153,11 +163,15 @@ export function loadRegister(raw, words = builtIn) {
   }
   for (const [name, where] of [...retired.map(({name}) => [name, 'retired']), ...services.flatMap(({id, stores}) => stores.map(({name}) => [name, id]))]) {
     if (isText(name)) need(!matches(name, cookieName), `${where}: "${name}" would match the cookie that remembers the answer ("${cookieName}")`);
+    if (isText(name) && proof) need(!overlap(name, `${cookieName}-proof-*`), `${where}: "${name}" would match the records that wait for your server ("${cookieName}-proof-*")`);
   }
 
   if (problems.length) throw new RegisterError(problems);
-  return {site, languages, revision: raw.revision, rememberDays, cookieName, retired, categories, services, text};
+  return {site, languages, revision: raw.revision, rememberDays, cookieName, proof, retired, categories, services, text};
 }
+
+/** In localStorage, the beginning of the names of records that the server does not have yet. */
+export const proofShelf = ({cookieName}) => cookieName + '-proof-';
 
 /** "2 years", "30 dana": the browser and Node know the plural forms. */
 export function lasting(lasts, language, text) {

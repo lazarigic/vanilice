@@ -1,4 +1,4 @@
-import {hostMatches, matches} from './register.js';
+import {hostMatches, matches, proofShelf} from './register.js';
 
 /**
  * Compares what one visit left behind with the register. `granted` is what was allowed in that visit.
@@ -10,7 +10,7 @@ export function compare(register, granted, found) {
   const problems = [];
   const seen = new Set();
   for (const {name, type, domain} of found.stores) {
-    if (type === 'cookie' && name === register.cookieName) continue;
+    if (type === 'cookie' ? name === register.cookieName : register.proof && name.startsWith(proofShelf(register))) continue;
     const named = stores.filter(store => store.type === type && matches(store.name, name));
     named.forEach(store => seen.add(store.service.id + ' ' + store.name));
     const where = domain ? ` (${domain})` : '';
@@ -41,6 +41,8 @@ async function visit(browser, url, register, state) {
       const {protocol, hostname} = new URL(request.url());
       if (/^(https?|wss?):$/.test(protocol)) hosts.add(hostname);
     });
+    // The answers of the scanner are nobody's proof, so they never reach the site.
+    if (register.proof) await context.route(({pathname}) => pathname === register.proof.url, route => route.fulfill({status: 204}));
     const response = await page.goto(url, {waitUntil: 'load'});
     if (!response?.ok()) throw new Error(`${url} answered ${response?.status()}`);
     const banner = page.locator('#vanilice section');

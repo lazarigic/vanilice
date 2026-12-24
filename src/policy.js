@@ -25,7 +25,8 @@ export function policyData(register, language) {
       })),
     })),
     beforeConsent: early.length ? {title: text.beforeConsentTitle, items: early.map(service => ({name: service.name, text: service.beforeConsent[language]}))} : null,
-    change: {title: text.changeTitle, text: text.changeText, kept: fill(text.answerKept, {days: lasting({days: register.rememberDays}, language, text)}), button: text.settings},
+    change: {title: text.changeTitle, text: text.changeText, kept: fill(text.answerKept, {days: lasting({days: register.rememberDays}, language, text)}),
+      proof: register.proof ? fill(text.answerProof, {days: lasting({days: register.proof.keepDays}, language, text)}) : null, button: text.settings},
     signal: gpc.length ? {title: text.gpcTitle, text: fill(text.gpcText, {purposes: shorts(gpc)})} : null,
     controller: {title: text.controllerTitle, name: register.site.controller, contact: register.site.contact},
     privacy: {url: register.site.privacyUrl[language], label: text.privacyPolicy},
@@ -52,7 +53,7 @@ export function policyHtml(register, language) {
     }
   }
   if (beforeConsent) lines.push(`<h2>${escape(beforeConsent.title)}</h2>`, ...beforeConsent.items.map(({name, text}) => `<p><strong>${escape(name)}</strong>: ${escape(text)}</p>`));
-  lines.push(`<h2>${escape(change.title)}</h2>`, `<p>${escape(change.text)}</p>`, `<p>${escape(change.kept)}</p>`, `<p><button type="button" data-vanilice-open>${escape(change.button)}</button></p>`);
+  lines.push(`<h2>${escape(change.title)}</h2>`, `<p>${escape(change.text)}</p>`, `<p>${escape(change.kept)}</p>`, ...(change.proof ? [`<p>${escape(change.proof)}</p>`] : []), `<p><button type="button" data-vanilice-open>${escape(change.button)}</button></p>`);
   if (signal) lines.push(`<h2>${escape(signal.title)}</h2>`, `<p>${escape(signal.text)}</p>`);
   const contact = controller.contact.includes('@') ? 'mailto:' + controller.contact : controller.contact;
   lines.push(`<h2>${escape(controller.title)}</h2>`, `<p>${escape(controller.name)}, ${link(contact, controller.contact)}. ${link(privacy.url, privacy.label)}</p>`, '</div>', '');

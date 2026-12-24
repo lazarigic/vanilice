@@ -130,11 +130,24 @@ Uses Playwright (optional peer dependency) in a clean profile per state: before 
 
 It never prints cookie values.
 
-## Receipts
+## Receipts and proof
 
-`onReceipt` gives the site a small record of each new answer: a random id, time, revision, language, what was granted
-and refused, whether the GPC signal was on. A public endpoint that writes to disk needs its own protection, so there is
-no server for it here.
+`onReceipt` gives the site a small record of each new answer: a random number, time, revision, language, what was granted
+and refused, whether the GPC signal was on.
+
+`proof` in the register sends the same record to the site's own server. It is in the register because the policy has to say it,
+and it takes only a path, so no register can send answers to another company.
+
+- The answer never waits for the server. The record waits in localStorage until the server has it, and every page tries again.
+  WebKit was seen to drop a `keepalive` request when the page reloads at once, which is just what happens after a withdrawal.
+- Each waiting record has a key of its own, apart from the answer. In the cookie, a late reply in one tab could have written an
+  old yes over a new no from another tab.
+- The number is in the cookie only with `proof`. Each record names the one before it, so one number gives the whole history.
+- The endpoint is public. It builds a new record from known values and never saves what was sent as it was sent. It refuses
+  what the banner of a known revision could not have given, and it has a limit for size and for records a minute.
+- A file is named after the last day its answers are kept, so a term is kept by deleting whole files, and each answer keeps the
+  term that the visitor read. Every record starts a new line, so a crash can break only the one that was being written.
+- `collect` starts only when the revision is saved. An answer proves nothing if nobody can say what was asked.
 
 ## Moving a site from another tool
 

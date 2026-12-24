@@ -30,6 +30,8 @@ export default {
   changeTitle: 'Changer votre réponse',
   changeText: 'Vous pouvez modifier ou retirer votre accord à tout moment. Si vous le retirez, les données de cette liste sont effacées, dans la mesure où un site peut le faire. Les cookies déposés par d’autres sites ne peuvent être effacés que dans les réglages de votre navigateur.',
   answerKept: 'Nous gardons votre réponse pendant {days}, puis nous posons de nouveau la question. Nous la posons aussi quand cette liste change de façon importante.',
+  answerProof: 'Comme preuve, nous conservons aussi votre réponse pendant {days} : son numéro, le numéro de votre réponse précédente, l’heure, la langue, la version de cette liste, vos choix et si votre navigateur a envoyé le signal Global Privacy Control. Nous ne conservons avec elle ni votre nom ni votre adresse IP. Le numéro est affiché dans les paramètres.',
+  answerNumber: 'Numéro de votre réponse',
   gpcTitle: 'Signaux de votre navigateur',
   gpcText: 'Si votre navigateur envoie le signal Global Privacy Control, ceci reste désactivé quel que soit votre choix : {purposes}.',
   beforeConsentTitle: 'Ce qui est envoyé avant votre réponse',

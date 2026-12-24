@@ -1,5 +1,14 @@
 # Changes
 
+## 0.3.0, 24 December 2026
+
+New
+
+- Proof of consent. With `proof` in the register each new answer is also saved on your own server: `vanilice collect` is a
+  small receiver for Node, `vanilice/proof` a handler for your own server code, and `vanilice proof <number>` finds an answer
+  again. The policy and the settings say so. Without `proof` nothing changes.
+- With `proof`, a language written by hand in `text` needs two new sentences: `answerProof` and `answerNumber`.
+
 ## 0.2.1, 23 December 2026
 
 - An AI proofread the translations. Corrected sentences in Bulgarian, French, German, Italian and Serbian.

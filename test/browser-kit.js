@@ -1,12 +1,16 @@
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import serbian from '../src/languages/sr-Latn.js';
+import {proofHandler} from '../src/proof.js';
+import {nodeListener} from '../src/proof-node.js';
 import {fixture} from './fixture.js';
 
 const file = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const html = (body, {lang = 'en', head = ''} = {}) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title>${head}</head><body>${body}</body></html>`;
 export const register = {current: fixture()};
 
+/** What the site kept as proof, and how many times it fails first. */
+export const proofs = {kept: [], failures: 0};
 /** The options of /look. */
 export const look = {current: '{}'};
 // What a page author writes. Every script says its name, so the order can be read.
@@ -61,6 +65,10 @@ export async function serve() {
     if (/^\/vanilice[\w.-]*\.js$/.test(pathname)) return send('text/javascript', file('dist' + pathname));
     if (pathname.startsWith('/dist/')) return send('text/javascript', file(pathname.slice(1)));
     if (pathname === '/register.js') return send('text/javascript', 'window.cookieRegister = ' + JSON.stringify(register.current) + ';window.VaniliceWords = window.VaniliceWords || {"sr-Latn": ' + JSON.stringify(serbian) + '}');
+    if (pathname === '/api/consent') {
+      if (proofs.failures-- > 0) return response.writeHead(503).end();
+      return nodeListener(proofHandler(register.current, {save: record => proofs.kept.push(record)}))(request, response);
+    }
     if (pathname === '/register.json') return send('application/json', JSON.stringify(register.current));
     if (pages[pathname]) return send('text/html', pages[pathname](), pathname === '/nonce' ? {'content-security-policy': "script-src 'self' 'nonce-abc'"} : pathname === '/csp' ? {'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'"} : {});
     response.writeHead(404).end();

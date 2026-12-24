@@ -30,6 +30,8 @@ export default {
   changeTitle: 'Change your answer',
   changeText: 'You can change or withdraw your permission at any time. Withdrawing it deletes the data listed here, as far as a website is able to. Cookies set by other sites can be deleted only in your browser settings.',
   answerKept: 'We remember your answer for {days}, then ask again. We also ask again when this list changes in a way that matters.',
+  answerProof: 'As proof, we also keep your answer for {days}: its number, the number of your answer before it, the time, the language, the version of this list, what you chose, and whether your browser sent the Global Privacy Control signal. We do not keep your name or IP address with it. The settings show the number.',
+  answerNumber: 'The number of your answer',
   gpcTitle: 'Signals from your browser',
   gpcText: 'If your browser sends the Global Privacy Control signal, these stay off whatever you choose: {purposes}.',
   beforeConsentTitle: 'What is sent before you answer',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {after, before, beforeEach, describe, test} from 'node:test';
 import {webkit} from 'playwright';
-import {banner, dialog, register, serve, visitor} from './browser-kit.js';
+import {banner, dialog, proofs, register, serve, visitor} from './browser-kit.js';
 import {fixture} from './fixture.js';
 
 const denied = {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', functionality_storage: 'denied', personalization_storage: 'denied'};
@@ -63,6 +63,102 @@ export const browserSuite = engine => describe(engine.name(), () => {
     await page.waitForFunction(() => window.gtmRan);
     assert.deepEqual(JSON.parse(await page.evaluate(() => first)), order);
     assert.deepEqual(await page.evaluate(() => [calls, receipts]), [[{granted: ['necessary', 'analytics', 'marketing'], fresh: false, withdrawn: []}], []]);
+    await context.close();
+  });
+
+  test('proof: each answer reaches the site, also when the page reloads, and the visitor sees its number', async () => {
+    register.current = fixture({proof: {url: '/api/consent', keepDays: 1095}});
+    const {page, context, outside} = await visit('/csp');
+    const mine = () => ids.map(id => proofs.kept.find(one => one.id === id));
+    const ids = [];
+    const answered = async () => {
+      await page.waitForFunction(() => document.cookie.includes('vanilice='));
+      const {id} = await page.evaluate(() => JSON.parse(decodeURIComponent(document.cookie.split('vanilice=')[1].split(';')[0])));
+      ids.push(id);
+      for (let i = 0; i < 100 && !proofs.kept.some(one => one.id === id); i++) await new Promise(resolve => setTimeout(resolve, 50));
+      return id;
+    };
+    await banner(page).locator('.accept').click();
+    const first = await answered();
+    await page.locator('[data-vanilice-open]').click();
+    assert.ok((await dialog(page).locator('.number').innerText()).endsWith(first));
+    await Promise.all([page.waitForNavigation(), dialog(page).locator('.reject').click()]);
+    const second = await answered();
+    assert.notEqual(first, second);
+    await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('vanilice-proof-')));
+    assert.deepEqual(mine().map(({at, answered, keepUntil, ...rest}) => rest), [
+      {id: first, revision: 1, language: 'en', action: 'accept-all', gpc: false, granted: ['necessary', 'analytics', 'marketing'], refused: []},
+      {id: second, previous: first, revision: 1, language: 'en', action: 'reject-all', gpc: false, granted: ['necessary'], refused: ['analytics', 'marketing']}]);
+    assert.ok(Math.abs(Date.parse(mine()[0].at) - Date.now()) < 60_000);
+    assert.deepEqual(outside, []);
+    await context.close();
+  });
+
+  test('proof: a server that fails gets the record from the next page, and the answer counts anyway', async () => {
+    register.current = fixture({proof: {url: '/api/consent', keepDays: 1095}});
+    const {page, context} = await visit('/sr');
+    proofs.failures = 1;
+    await banner(page).locator('.accept').click();
+    await banner(page).waitFor({state: 'detached'});
+    const [id, on] = await page.evaluate(() => [receipts[0].id, consent.granted('analytics')]);
+    await page.waitForTimeout(200);
+    assert.ok(on && !proofs.kept.some(one => one.id === id));
+    await page.goto(site.origin + '/sr');
+    for (let i = 0; i < 100 && !proofs.kept.some(one => one.id === id); i++) await new Promise(resolve => setTimeout(resolve, 50));
+    const {language, at, answered} = proofs.kept.find(one => one.id === id);
+    assert.ok(language === 'sr-Latn' && answered < at);
+    await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('vanilice-proof-')));
+    await context.close();
+  });
+
+  test('proof: a late reply never brings back a withdrawn yes, a <base> sends nothing elsewhere, and a new revision loses nothing', async () => {
+    register.current = fixture({proof: {url: '/api/consent', keepDays: 1095}});
+    const {page, context, outside} = await visit('/stay');
+    const waiting = () => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('vanilice-proof-')).length);
+    let reply;
+    const held = new Promise(resolve => {reply = resolve});
+    await page.route('**/api/consent', async route => {await held; await route.fulfill({status: 204})});
+    await banner(page).locator('.accept').click();
+    const other = await context.newPage();
+    await other.route('**/api/consent', route => route.fulfill({status: 503}));
+    await other.goto(site.origin + '/stay');
+    await other.evaluate(() => {const base = document.createElement('base'); base.href = 'https://log.example/'; document.head.prepend(base)});
+    await other.locator('[data-vanilice-open]').click();
+    await dialog(other).locator('.reject').click();
+    await page.waitForFunction(() => !consent.granted('analytics'));
+    assert.equal(await waiting(), 2);
+    reply();
+    await page.waitForFunction(() => Object.keys(localStorage).filter(key => key.startsWith('vanilice-proof-')).length === 1);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(decodeURIComponent(document.cookie.split('vanilice=')[1])).allowed), []);
+    const {id} = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([key]) => key.startsWith('vanilice-proof-'))[1]));
+    // Two days old, and the new list remembers an answer for one day only.
+    await page.evaluate(() => {
+      const [key, value] = Object.entries(localStorage).find(([key]) => key.startsWith('vanilice-proof-'));
+      localStorage.setItem(key, JSON.stringify({...JSON.parse(value), answered: new Date(Date.now() - 2 * 86400_000).toISOString()}));
+    });
+    register.current = {...register.current, revision: 2, rememberDays: 1};
+    const third = await context.newPage();
+    const sent = third.waitForRequest('**/api/consent');
+    await third.goto(site.origin + '/stay');
+    assert.equal(JSON.parse((await sent).postData()).id, id);
+    // The server of this site knows only revision 2, so the record waits for one that knows more.
+    await third.waitForTimeout(200);
+    assert.equal(await waiting(), 1);
+    await banner(third).locator('.reject').click();
+    assert.equal((await third.evaluate(() => receipts[0])).previous, id, 'the history goes on across revisions');
+    assert.deepEqual(outside, []);
+    await context.close();
+  });
+
+  test('without proof nothing is sent and the visitor carries no number', async () => {
+    const {page, context} = await visit();
+    const posts = [];
+    page.on('request', request => {if (request.method() === 'POST') posts.push(request.url())});
+    await banner(page).locator('.accept').click();
+    await banner(page).waitFor({state: 'detached'});
+    const cookie = await page.evaluate(() => decodeURIComponent(document.cookie));
+    await page.locator('[data-vanilice-open]').click();
+    assert.deepEqual([posts, /"id"/.test(cookie), await dialog(page).locator('.number').count()], [[], false, 0]);
     await context.close();
   });
 

@@ -40,6 +40,14 @@ test('mistakes that would mislead a visitor are refused', () => {
     'no controller': [raw => delete raw.site.controller, /site\.controller/],
     'a term that is not a term': [raw => {raw.services[1].stores[0].lasts = {fortnights: 2}}, /lasts must be/],
     'a category nobody named': [raw => raw.categories.push({id: 'research'}), /categories\.research\.name is missing/],
+    'proof sent to another site': [raw => {raw.proof = {url: 'https://log.example/', keepDays: 1095}}, /proof\.url must be a path/],
+    'proof sent to a hidden other site': [raw => {raw.proof = {url: '//log.example/', keepDays: 1095}}, /proof\.url must be a path/],
+    'proof at a path that a browser writes otherwise': [raw => {raw.proof = {url: '/api/../consent', keepDays: 1095}}, /proof\.url must be a path/],
+    'proof at a path with other letters': [raw => {raw.proof = {url: '/odgovor-č', keepDays: 1095}}, /proof\.url must be a path/],
+    'a pattern that matches waiting proof': [raw => {raw.proof = {url: '/api/consent', keepDays: 1095}; raw.retired.push('vanilice-*')}, /wait for your server/],
+    'proof without a term': [raw => {raw.proof = {url: '/api/consent'}}, /proof\.keepDays/],
+    'proof that ends before the answer does': [raw => {raw.proof = {url: '/api/consent', keepDays: 30}}, /not less than rememberDays/],
+    'proof without words in an own language': [raw => {raw.proof = {url: '/api/consent', keepDays: 1095}; raw.text = {en: {answerProof: ''}}}, /text\.en\.answerProof is missing/],
     'answers kept for too long': [raw => {raw.rememberDays = 900}, /rememberDays/],
   };
   for (const [name, [change, expected]] of Object.entries(cases)) assert.match(problemsOf(change).join('\n'), expected, name);
@@ -68,7 +76,7 @@ test('words are complete and Cyrillic is written correctly', () => {
   assert.equal(toCyrillic('Ljubav, Njegoš, džep, {name} i Global Privacy Control'), 'Љубав, Његош, џеп, {name} и Global Privacy Control');
   const shape = (value, path = '') => typeof value === 'string' ? [path + ' ' + (value.match(/\{\w+\}/g) ?? []).sort().join()] : Object.keys(value).sort().flatMap(key => shape(value[key], path + '/' + key));
   for (const language of Object.keys(words)) assert.deepEqual(shape(words[language]), shape(words.en), language);
-  assert.doesNotMatch(JSON.stringify(Object.values(words['sr-Cyrl']).filter(value => typeof value === 'string')).replace(/\{\w+\}|Global Privacy Control|\\n/g, ''), /[a-z]/i);
+  assert.doesNotMatch(JSON.stringify(Object.values(words['sr-Cyrl']).filter(value => typeof value === 'string')).replace(/\{\w+\}|\bIP\b|Global Privacy Control|\bIP\b|\\n/g, ''), /[a-z]/i);
   assert.equal(lasting({days: 730}, 'en', words.en), '2 years');
   assert.equal(lasting({days: 30}, 'sr-Latn', words['sr-Latn']), '30 dana');
   assert.equal(lasting({days: 1}, 'sr-Cyrl', words['sr-Cyrl']), '1 дан');
@@ -121,6 +129,17 @@ test('the policy names every store in every language and escapes everything', ()
   }
   assert.match(policyHtml(register, 'sr-Latn'), /2 godine/);
   assert.equal(policyData(register, 'en').signal.text.includes('advertising'), true);
+});
+
+test('the policy tells about proof only when it is kept', () => {
+  const [without, withProof] = [fixture(), fixture({proof: {url: '/api/consent', keepDays: 1095}})].map(raw => policyHtml(loadRegister(raw), 'sr-Latn'));
+  assert.doesNotMatch(without, /Kao dokaz/);
+  assert.match(withProof, /Kao dokaz čuvamo i vaš odgovor, i to 3 godine:/);
+  // A language written by hand before proof existed stays valid.
+  const {answerProof, answerNumber, ...old} = words.en;
+  const raw = JSON.parse(JSON.stringify(fixture({languages: ['xx'], text: {xx: old}})).replaceAll('"en":', '"xx":'));
+  loadRegister(raw);
+  assert.throws(() => loadRegister({...raw, proof: {url: '/a', keepDays: 365}}), /text\.xx\.answerProof is missing/);
 });
 
 test('a changed list needs a new revision, a typo does not', () => {

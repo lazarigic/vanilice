@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
+import {idShape} from '../src/answer.js';
 import {programs} from '../src/explain.js';
 import {lawsFor, placeProblems} from '../src/laws.js';
 import {policyData, policyHtml} from '../src/policy.js';
 import {loadRegister} from '../src/node.js';
+import {proofHandler} from '../src/proof.js';
+import {findProof, forgetOld, nodeListener, saveTo} from '../src/proof-node.js';
 import {compareRevision, snapshot} from '../src/revisions.js';
 import {scan} from '../src/scan.js';
 import {watch} from '../src/watch.js';
@@ -19,6 +23,9 @@ const help = `vanilice <command> [--register vanilice.json]
   policy --out <folder>    write the cookie policy, HTML and JSON for each language
   policy --out <folder> --check   only say whether the written policy is up to date
   scan <url>... [--accept] compare live pages with the register
+  collect [--port 8787]    a small server that saves proof of each answer
+  proof <number>           what one visitor answered, and what they were asked
+        --folder <folder>  where the proof is, vanilice-proof by default
   laws                     which laws to look at, and why
   watch                    read those laws and report what changed since the last time
   watch --explain claude   also explain a change, with Claude Code or Codex on this computer
@@ -27,7 +34,7 @@ const help = `vanilice <command> [--register vanilice.json]
 vanilice does not give legal advice.`;
 
 const {values, positionals: [command, ...rest]} = parseArgs({allowPositionals: true, options: {
-  register: {type: 'string', default: 'vanilice.json'}, out: {type: 'string'}, check: {type: 'boolean'}, accept: {type: 'boolean'}, explain: {type: 'string'}, language: {type: 'string', default: 'en'}, help: {type: 'boolean'},
+  register: {type: 'string', default: 'vanilice.json'}, out: {type: 'string'}, check: {type: 'boolean'}, accept: {type: 'boolean'}, explain: {type: 'string'}, language: {type: 'string', default: 'en'}, port: {type: 'string', default: '8787'}, host: {type: 'string', default: '127.0.0.1'}, folder: {type: 'string'}, help: {type: 'boolean'},
 }});
 const file = path.resolve(values.register);
 const revisions = path.join(path.dirname(file), 'vanilice-revisions');
@@ -56,6 +63,7 @@ const applicable = () => {
   const places = lawPlaces();
   return {register, places, ...lawsFor(register, places)};
 };
+const proofFolder = () => values.folder ? path.resolve(values.folder) : path.join(path.dirname(file), 'vanilice-proof');
 const kept = number => existsSync(keptFile(number)) ? JSON.parse(readFileSync(keptFile(number), 'utf8')) : undefined;
 
 const commands = {
@@ -108,6 +116,55 @@ const commands = {
     }
     if (unseen.length) console.log('In the register but not seen on these pages: ' + unseen.join(', '));
     if (results.some(({problems}) => problems.length)) process.exitCode = 1;
+  },
+  async collect() {
+    const {raw, register} = read();
+    if (!register.proof) stop(`Say where the browser sends answers and how long you keep them: "proof": {"url": "/api/consent", "keepDays": 1095} in ${values.register}`);
+    // An answer proves nothing if nobody can say what was asked.
+    const {state} = compareRevision(register, raw, kept(register.revision));
+    if (state === 'new' || state === 'changed') stop(`Revision ${register.revision} is not saved as it is now. Run: vanilice check`);
+    const older = readdirSync(revisions).map(name => Number(path.parse(name).name)).filter(number => number < register.revision).flatMap(number => {
+      const {register: old} = kept(number);
+      try {return loadRegister(old) && [old]} catch (error) {
+        console.error(`Answers to revision ${number} are not taken: ${error.message}`);
+        return [];
+      }
+    });
+    const folder = proofFolder();
+    const clean = () => forgetOld(folder).catch(error => console.error(`Old proofs were not deleted: ${error.message}`));
+    await clean();
+    setInterval(clean, 6 * 3600_000).unref();
+    const take = nodeListener(proofHandler(raw, {save: saveTo(folder), older}));
+    const server = createServer({requestTimeout: 10_000}, (request, response) => {
+      if (request.url.split('?')[0] === register.proof.url) take(request, response).catch(error => {console.error(error); response.destroy()});
+      else response.writeHead(404).end();
+    });
+    server.on('error', error => stop(error.message));
+    server.listen(Number(values.port), values.host, () => console.log(`Saving answers sent to http://${values.host}:${server.address().port}${register.proof.url} in ${folder}, for ${register.proof.keepDays} days.`));
+    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {server.close(); server.closeIdleConnections()});
+  },
+  async proof() {
+    const [number] = rest;
+    if (!idShape.test(number ?? '')) stop('Say which answer: vanilice proof <number>. The visitor sees the number in the privacy settings, 32 letters and digits.');
+    const found = await findProof(proofFolder(), number);
+    if (!found.length) stop(`There is no answer with this number in ${proofFolder()}`);
+    const how = {'accept-all': '"Accept all"', 'reject-all': '"Reject all"', choose: 'a choice in the settings', embed: 'the button on a video or a map'};
+    for (const {id, at, answered, revision, language, action, gpc, granted, refused} of found) {
+      console.log(`${id === number ? '→' : ' '} ${answered}  ${id}`);
+      console.log(`    saved on the server ${at}`);
+      console.log(`    ${how[action]}, in ${language}, revision ${revision}${gpc ? ', the browser sent Global Privacy Control' : ''}`);
+      console.log(`    allowed: ${granted.join(', ') || 'nothing'}\n    refused: ${refused.join(', ') || 'nothing'}`);
+    }
+    for (const revision of [...new Set(found.map(one => one.revision))].sort((a, b) => a - b)) {
+      const saved = kept(revision);
+      if (!saved) {
+        console.log(`\nWhat revision ${revision} asked is not known: ${keptFile(revision)} is missing`);
+        continue;
+      }
+      console.log(`\nRevision ${revision} asked about:`);
+      for (const {category, id, provider, stores} of saved.scope.services) console.log(`  ${category}: ${id}, ${provider}${stores.length ? ` (${stores.map(({name}) => name).join(', ')})` : ''}`);
+      console.log(`  The whole list: ${keptFile(revision)}`);
+    }
   },
   laws() {
     const {found, missing, advice} = applicable();

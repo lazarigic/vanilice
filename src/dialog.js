@@ -3,7 +3,7 @@ import {fill} from './words.js';
 import {dress, maker} from './dom.js';
 
 /** The banner and the settings, in a shadow root so the page's styles and ours leave each other alone. Text is only ever set as text. */
-export function createDialog({register, language, document, decide, askable, granted, isLocked, theme, position}) {
+export function createDialog({register, language, document, decide, askable, granted, isLocked, theme, position, number}) {
   const text = register.text[language];
   let root, banner, dialog, warning;
 
@@ -75,7 +75,8 @@ export function createDialog({register, language, document, decide, askable, gra
         button(text.reject, 'reject', () => decide([], 'reject-all')),
         button(text.accept, 'accept', () => decide(askable().map(({id}) => id), 'accept-all')),
         button(text.save, 'save', () => decide(chosen(), 'choose'))),
-      policies());
+      policies(),
+      number?.() && make('p', {part: 'number', className: 'number'}, text.answerNumber + ': ', make('code', {translate: false}, number())));
     root.append(dialog);
     dialog.showModal();
   }

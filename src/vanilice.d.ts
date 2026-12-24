@@ -7,7 +7,10 @@ export interface Decision {
   withdrawn: string[];
 }
 export interface Receipt {
+  /** 32 random hexadecimal digits. */
   id: string;
+  /** The number of the answer this one replaces. Only when the register has `proof`. */
+  previous?: string;
   at: string;
   revision: number;
   language: string;
@@ -33,7 +36,7 @@ export interface Options {
   /** Load Tag Manager: after a permission (default), or always, for tags that respect Consent Mode on their own. */
   gtm?: {id: string; load?: 'after-consent' | 'always'};
   onDecision?(decision: Decision): void;
-  /** Send this to your own server if you need a record of answers. It holds no name, address or IP. */
+  /** For your own code. To keep proof on your server, `proof` in the register does the sending. It holds no name, address or IP. */
   onReceipt?(receipt: Receipt): void;
 }
 export interface Consent {

@@ -130,13 +130,14 @@
         <li><strong>Listens to the browser.</strong> Global Privacy Control wins over “Accept all” for the categories you choose.</li>
         <li><strong>Works without a mouse.</strong> The question is the first thing the keyboard and a screen reader meet, buttons are large, and the page stays free to read and scroll.</li>
         <li><strong>Cleans up.</strong> When a visitor takes permission back, the cookies and storage from your list that a page can reach are deleted.</li>
+        <li><strong>Keeps proof, if you want.</strong> Each answer is also saved on your own server, without a name or an IP address, and one command finds it again.</li>
         <li><strong>Checks your live page.</strong> A scanner opens your site like a visitor and names what is missing from your file.</li>
       </ul>
     </div>
     <table class="facts">
       <caption>Vanilice facts</caption>
       <tbody>
-        <tr><th scope="row">Weight, compressed</th><td>11.5 KB</td></tr>
+        <tr><th scope="row">Weight, compressed</th><td>12 KB</td></tr>
         <tr><th scope="row">Other packages in the browser</th><td>0</td></tr>
         <tr><th scope="row">Requests to our servers</th><td>0</td></tr>
         <tr><th scope="row">Boxes ticked in advance</th><td>0</td></tr>
@@ -220,7 +221,8 @@ npx vanilice watch    # what changed in them</code></pre></div>
       <div><dt><code>position</code></dt><dd>bottom, bottom-left, bottom-right or center</dd></div>
       <div><dt><code>gtm</code></dt><dd>your Tag Manager container, loaded after a yes</dd></div>
       <div><dt><code>onDecision</code></dt><dd>your own code, told what is allowed now</dd></div>
-      <div><dt><code>onReceipt</code></dt><dd>a small record of each answer, for your own log</dd></div>
+      <div><dt><code>onReceipt</code></dt><dd>a small record of each answer, for your own code</dd></div>
+      <div><dt><code>proof</code></dt><dd>in your file: where your server saves each answer, and for how long</dd></div>
       <div><dt><code>banner: false</code></dt><dd>for the policy page, so nothing covers the text</dd></div>
     </dl>
     <p><a href="https://github.com/lazarigic/vanilice#readme">Read the whole guide on GitHub</a></p>

@@ -1,15 +1,30 @@
 // The remembered answer: which optional categories were allowed, when, and for which revision of the register.
 
+/** The number of an answer: 32 random hexadecimal digits. */
+export const idShape = /^[0-9a-f]{32}$/;
+
+function stored(register, document) {
+  const part = document.cookie.split(/;\s*/).find(piece => piece.startsWith(register.cookieName + '='));
+  return part && JSON.parse(decodeURIComponent(part.slice(register.cookieName.length + 1)));
+}
+
+/** The number of the last answer, also when it was given to an earlier revision and no longer counts. */
+export function lastNumber(register, document) {
+  try {
+    const {id} = stored(register, document);
+    return idShape.test(id) ? id : undefined;
+  } catch {}
+}
+
 export function readAnswer(register, document, now = Date.now()) {
   try {
-    const part = document.cookie.split(/;\s*/).find(piece => piece.startsWith(register.cookieName + '='));
-    if (!part) return null;
-    const answer = JSON.parse(decodeURIComponent(part.slice(register.cookieName.length + 1)));
+    const answer = stored(register, document);
+    if (!answer) return null;
     const optional = register.categories.filter(category => !category.required).map(({id}) => id);
     const valid = answer?.v === 1 && answer.revision === register.revision && Number.isFinite(answer.at)
       && answer.at <= now + 86400_000 && now < answer.at + register.rememberDays * 86400_000
       && Array.isArray(answer.allowed) && answer.allowed.every(id => optional.includes(id));
-    return valid ? {v: 1, revision: answer.revision, at: answer.at, allowed: [...new Set(answer.allowed)]} : null;
+    return valid ? {v: 1, revision: answer.revision, at: answer.at, allowed: [...new Set(answer.allowed)], ...(idShape.test(answer.id) && {id: answer.id})} : null;
   } catch {return null}
 }
 

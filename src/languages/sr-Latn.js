@@ -30,6 +30,8 @@ export default {
   changeTitle: 'Promena odgovora',
   changeText: 'Dozvolu možete da promenite ili povučete kad god hoćete. Kad je povučete, brišemo podatke sa ovog spiska, koliko sajt to može. Kolačiće koje su postavili drugi sajtovi možete da obrišete samo u podešavanjima pregledača.',
   answerKept: 'Vaš odgovor pamtimo {days}, a onda pitamo ponovo. Pitamo i kad se ovaj spisak bitno promeni.',
+  answerProof: 'Kao dokaz čuvamo i vaš odgovor, i to {days}: njegov broj, broj vašeg prethodnog odgovora, vreme, jezik, verziju ovog spiska, šta ste izabrali i da li je vaš pregledač poslao signal Global Privacy Control. Uz njega ne čuvamo vaše ime ni IP adresu. Broj se vidi u podešavanjima.',
+  answerNumber: 'Broj vašeg odgovora',
   gpcTitle: 'Signal iz vašeg pregledača',
   gpcText: 'Ako vaš pregledač šalje signal Global Privacy Control, bez obzira na vaš izbor ne uključujemo: {purposes}.',
   beforeConsentTitle: 'Šta se šalje pre odgovora',

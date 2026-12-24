@@ -20,6 +20,7 @@ p, ul, h2 { margin: 0; }
 .title { margin-bottom: 6px; font-size: 20px; }
 h2 { font-size: 24px; }
 a { color: inherit; text-underline-offset: .2em; }
+.number { margin-top: 6px; font-size: 14px; overflow-wrap: anywhere; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; font-size: 15px; }
 .links a { padding-block: 10px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
