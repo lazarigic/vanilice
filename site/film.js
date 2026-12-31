@@ -1,9 +1,10 @@
 // The film on the landing page. Each act is a pinned stage, and the scroll chooses the frame.
-// The frames of an act come in one file: the length of a JSON index, the index, then WebP pictures.
+// The frames of an act come in one file: the length of a JSON index, the index, then AVIF pictures.
 // They are ordered from coarse to fine, so after the first few the whole act can already be played.
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const ease = value => value * value * (3 - 2 * value);
-const near = 8;
+// How many pictures stay decoded on each side of the one on the screen. One takes 7 to 15 MB of memory.
+const near = 4;
 
 class Act {
   constructor(node, wake) {
@@ -15,6 +16,7 @@ class Act {
     this.play = node.dataset.play.split(' ').map(Number);
     this.beats = [...node.querySelectorAll('.beat')].map(beat => ({beat, at: beat.dataset.at.split(' ').map(Number)}));
     this.shown = null;
+    this.decoding = 0;
     this.reset();
     // A link in a text that is not on the screen yet: go where it is.
     node.addEventListener('focusin', event => {
@@ -27,8 +29,15 @@ class Act {
 
   reset() {
     this.abort?.abort();
-    for (const picture of this.pictures?.values() ?? []) picture.close?.();
-    [this.blobs, this.pictures, this.drawn, this.index, this.size] = [[], new Map(), -1, null, null];
+    this.free();
+    [this.blobs, this.drawn, this.index, this.size] = [[], -1, null, null];
+  }
+
+  // The canvas keeps what it shows.
+  free() {
+    if (this.pictures?.size === 0) return;
+    for (const picture of this.pictures?.values() ?? []) picture?.close();
+    this.pictures = new Map();
   }
 
   // A phone sees only the middle of the picture, so it gets only the middle, at a size that fits it.
@@ -61,13 +70,10 @@ class Act {
           if (rest.length < 4 + length) continue;
           this.index = JSON.parse(new TextDecoder().decode(rest.subarray(4, 4 + length)));
           rest = rest.slice(4 + length);
-          this.canvas.width = this.index.width;
-          this.canvas.height = this.index.height;
-          this.canvas.style.width = this.index.part * 100 + '%';
         }
         let at = 0;
         for (; next < this.index.order.length && rest.length - at >= this.index.sizes[next]; next++) {
-          this.blobs[this.index.order[next]] = new Blob([rest.subarray(at, at + this.index.sizes[next])], {type: 'image/webp'});
+          this.blobs[this.index.order[next]] = new Blob([rest.subarray(at, at + this.index.sizes[next])], {type: 'image/avif'});
           at += this.index.sizes[next];
         }
         if (at) {
@@ -97,14 +103,16 @@ class Act {
     return -1;
   }
 
+  // A few at a time, so that a fast scroll does not leave a queue of pictures that nobody sees any more.
   decode(frame) {
-    if (this.pictures.has(frame) || !this.blobs[frame]) return;
+    if (this.pictures.has(frame) || !this.blobs[frame] || this.decoding >= 4) return;
+    this.decoding++;
     const {pictures} = this;
     pictures.set(frame, null);
-    createImageBitmap(this.blobs[frame]).then(picture => {
+    createImageBitmap(this.blobs[frame]).finally(() => {this.decoding--}).then(picture => {
+      this.wake();
       if (pictures !== this.pictures || !pictures.has(frame)) return picture.close();
       pictures.set(frame, picture);
-      this.wake();
     }, () => pictures.delete(frame));
   }
 
@@ -115,12 +123,17 @@ class Act {
     const wanted = this.closest(frame, i => this.blobs[i]);
     this.decode(wanted);
     for (let step = 1; step <= near; step++) for (const i of [frame + step, frame - step]) this.decode(i);
-    for (const [i, picture] of this.pictures) if (Math.abs(i - frame) > near * 2 && i !== this.drawn && i !== wanted) {
+    for (const [i, picture] of this.pictures) if (Math.abs(i - frame) > near + 1 && i !== this.drawn && i !== wanted) {
       picture?.close();
       this.pictures.delete(i);
     }
     const ready = this.closest(frame, i => this.pictures.get(i));
     if (ready < 0 || ready === this.drawn) return;
+    // Only now, because a new size empties the canvas.
+    if (this.canvas.width !== this.index.width || this.canvas.height !== this.index.height) {
+      Object.assign(this.canvas, {width: this.index.width, height: this.index.height});
+      this.canvas.style.width = this.index.part * 100 + '%';
+    }
     this.canvas.getContext('2d', {alpha: false}).drawImage(this.pictures.get(ready), 0, 0);
     this.canvas.hidden = false;
     this.drawn = ready;
@@ -133,7 +146,10 @@ class Act {
   tick(elapsed) {
     const now = this.progress();
     const reach = innerHeight / Math.max(1, this.node.offsetHeight - innerHeight);
-    if (now < -reach * 2.5 || now > 1 + reach * 2.5) return false;
+    if (now < -reach * 2.5 || now > 1 + reach * 2.5) {
+      this.free();
+      return false;
+    }
     this.load();
     const goal = clamp(now);
     // The picture runs a little behind the wheel, so that its steps cannot be felt.

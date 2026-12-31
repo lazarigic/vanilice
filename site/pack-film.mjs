@@ -1,14 +1,15 @@
 // Turns the clips of one act into what the landing page plays: node site/pack-film.mjs <act> <middle> <best> <clip...>
 // <middle> is the part of the width a phone needs, <best> the second (of all clips together) that stands for the act as a still picture.
-// Needs ffmpeg. The clips themselves are not in the repository.
-import {execFileSync} from 'node:child_process';
+// Needs ffmpeg, and clips in 4K: what is drawn on a sharp screen is made smaller, never larger. They are not in the repository.
+import {execFile, execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {availableParallelism, tmpdir} from 'node:os';
 import path from 'node:path';
+import {promisify} from 'node:util';
 
 const [act, middle, best, ...clips] = process.argv.slice(2);
 const out = new URL('../docs/film/', import.meta.url).pathname;
-const [perSecond, quality] = [12, 64];
+const [perSecond, quality] = [12, 25];
 const run = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], {maxBuffer: 2 ** 30});
 const inputs = clips.flatMap(clip => ['-i', clip]);
 // The first frame of a clip repeats the last frame of the one before it.
@@ -32,20 +33,25 @@ function coarseToFine(count) {
   return order;
 }
 
-for (const [size, part, height] of [['large', 1, 900], ['small', Number(middle), 720]]) {
+// The middle for a phone is 1280 wide: about as many pixels as its screen has.
+for (const [size, part, height] of [['large', 1, 1440], ['small', Number(middle), Math.round(1280 / Number(middle) * 9 / 16 / 2) * 2]]) {
   const folder = path.join(work, size);
   mkdirSync(folder);
-  const width = Math.round(1920 * part * height / 1080 / 2) * 2;
-  run(...inputs, '-filter_complex', `${joined},crop=iw*${part}:ih,scale=${width}:${height}:flags=lanczos`, '-c:v', 'libwebp', '-quality', String(quality), '-compression_level', '6', path.join(folder, '%04d.webp'));
-  const frames = readdirSync(folder).sort().map(name => readFileSync(path.join(folder, name)));
+  const width = Math.round(16 / 9 * part * height / 2) * 2;
+  run(...inputs, '-filter_complex', `${joined},crop=iw*${part}:ih,scale=${width}:${height}:flags=lanczos`, '-compression_level', '1', path.join(folder, '%04d.png'));
+  const names = readdirSync(folder).sort().map(name => path.join(folder, name));
+  const queue = [...names];
+  await Promise.all(Array.from({length: availableParallelism()}, async () => {
+    for (let name; (name = queue.shift());) await promisify(execFile)('ffmpeg', ['-v', 'error', '-y', '-i', name, '-c:v', 'libaom-av1', '-still-picture', '1', '-crf', String(quality), '-cpu-used', '6', '-threads', '1', '-pix_fmt', 'yuv420p', name.replace('.png', '.avif')]);
+  }));
+  const frames = names.map(name => readFileSync(name.replace('.png', '.avif')));
   const order = coarseToFine(frames.length);
   const index = Buffer.from(JSON.stringify({width, height, part, order, sizes: order.map(i => frames[i].length), edges: frames.map((_, i) => [row(i, 0), row(i, high - 1)])}));
   const length = Buffer.alloc(4);
   length.writeUInt32LE(index.length);
   writeFileSync(path.join(out, `${act}-${size}.bin`), Buffer.concat([length, index, ...order.map(i => frames[i])]));
-  if (size === 'large') {
-    writeFileSync(path.join(out, `${act}-first.webp`), frames[0]);
-    writeFileSync(path.join(out, `${act}-best.webp`), frames[Math.min(frames.length - 1, Math.round(best * perSecond))]);
+  if (size === 'large') for (const [name, i] of [['first', 0], ['best', Math.min(frames.length - 1, Math.round(best * perSecond))]]) {
+    run('-i', names[i], '-c:v', 'libwebp', '-quality', '84', '-compression_level', '6', path.join(out, `${act}-${name}.webp`));
   }
   console.log(act, size, `${frames.length} frames`, `${width}x${height}`, `${Math.round(frames.reduce((sum, frame) => sum + frame.length, 0) / 1024)} KB`);
 }

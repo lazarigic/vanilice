@@ -102,7 +102,9 @@ describe('the landing page', {concurrency: 4}, () => {
       return page.locator(`.act.${act} canvas`).evaluate(node => node.toDataURL('image/webp', .2));
     };
     const closed = await seen('open', 0, 'from one file');
-    assert.notEqual(await seen('open', .5, 'Your file'), closed, 'the cookie opens');
+    await seen('open', .5, 'Your file');
+    // The words do not wait for the picture, which has to be decoded first.
+    await page.waitForFunction(closed => document.querySelector('.act.open canvas').toDataURL('image/webp', .2) !== closed, closed, {timeout: 8000});
     await seen('dress', .95, 'Dark chocolate');
     await seen('wait', .95, 'winds them up');
     await seen('law', .1, 'read the law');

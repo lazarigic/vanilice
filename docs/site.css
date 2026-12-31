@@ -157,11 +157,15 @@ main > .inside { --next: #2143a8; }
 .whole { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .part { display: inline-block; white-space: pre; }
 .film nav { gap: 0; position: fixed; inset: 0 0 auto; padding: 12px var(--gutter); background: none; transition: translate .35s ease; }
-.film nav.aside { translate: 0 -110%; }
+.film nav.aside { translate: 0 calc(-100% - 12px); }
 .film nav a { background: var(--sugar); border-radius: 0; }
 .film nav a:first-child { border-radius: 25px 0 0 25px; padding-left: 22px; }
 .film nav a:last-child { border-radius: 0 25px 25px 0; padding-right: 22px; }
-@media (max-width: 389px) { .film nav { padding-inline: 4px; } .film nav a { font-size: 14px; padding-inline: 5px; } .film nav a:first-child { padding-left: 14px; } .film nav a:last-child { padding-right: 14px; } }
+/* On a phone the menu is one bar from edge to edge. It never breaks into a second line. */
+@media (max-width: 620px) {
+  .film nav { inset: 10px 10px auto; flex-wrap: nowrap; justify-content: space-between; padding: 0 8px; border-radius: 24px; background: var(--sugar); font-size: clamp(13px, 3.9vw, 16px); }
+  .film nav a, .film nav a:is(:first-child, :last-child) { padding: 12px clamp(4px, 1.8vw, 10px); border-radius: 24px; background: none; white-space: nowrap; }
+}
 .film body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: 6px; border-radius: 0 6px 6px 0; background: var(--jam); transform: scaleX(var(--read, 0)); transform-origin: 0 0; pointer-events: none; }
 .film .open .part { animation: drop .9s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 55ms); }
 @keyframes drop { from { transform: translateY(-70vh) rotate(-16deg); } }
