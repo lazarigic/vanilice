@@ -124,13 +124,15 @@ describe('the landing page', {concurrency: 4}, () => {
           const {top, height} = document.querySelector(`.act.${act}`).getBoundingClientRect();
           scrollTo({top: scrollY + top + part * (height - innerHeight), behavior: 'instant'});
         }, [act, part]);
-        await page.waitForFunction(act => {
+        await page.waitForFunction(([act, part]) => {
+          // The picture runs behind the scroll. Only what stands still is measured.
+          if (Math.abs(document.querySelector(`.act.${act} .stage`).style.getPropertyValue('--at') - part) > .002) return false;
           const seen = [...document.querySelectorAll(`.act.${act} .beat`)].filter(beat => getComputedStyle(beat).opacity > .98);
           return seen.length === 1 && [...seen[0].querySelectorAll('h1, h2, p, li, a')].every(node => {
             const {top, bottom, height} = node.getBoundingClientRect();
             return !height || top >= 0 && bottom <= innerHeight;
           });
-        }, act, {timeout: 5000}).catch(() => assert.fail(`${act} at ${part} does not fit ${width}x${height}`));
+        }, [act, part], {timeout: 5000}).catch(() => assert.fail(`${act} at ${part} does not fit ${width}x${height}`));
       }
       await context.close();
     }
@@ -142,6 +144,19 @@ describe('the landing page', {concurrency: 4}, () => {
     await page.waitForFunction(() => document.querySelector('nav').getBoundingClientRect().bottom <= 0);
     await page.evaluate(() => document.querySelector('nav a').focus({preventScroll: true}));
     await page.waitForFunction(() => document.querySelector('nav').getBoundingClientRect().top >= 0);
+    await context.close();
+  });
+
+  test('the film stops when less motion is asked for on the open page', async () => {
+    const {context, page} = await visit(1440);
+    await page.waitForFunction(() => !document.querySelector('.act.open canvas').hidden);
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.waitForFunction(() => !document.documentElement.classList.contains('film'));
+    assert.deepEqual(await page.evaluate(() => ({
+      canvases: [...document.querySelectorAll('canvas')].filter(node => !node.hidden).length,
+      beats: [...document.querySelectorAll('.beat')].filter(node => getComputedStyle(node).opacity !== '1').length,
+      styles: [...document.querySelectorAll('.beat, .stage')].filter(node => node.getAttribute('style')).length,
+    })), {canvases: 0, beats: 0, styles: 0});
     await context.close();
   });
 

@@ -21,7 +21,7 @@ class Act {
     // A link in a text that is not on the screen yet: go where it is.
     node.addEventListener('focusin', event => {
       const found = this.beats.find(({beat}) => beat.contains(event.target));
-      if (!found || this.visible(found.at, this.progress()) > .5) return;
+      if (!found || !document.documentElement.classList.contains('film') || this.visible(found.at, this.progress()) > .5) return;
       const [from, to] = found.at;
       scrollTo({top: scrollY + node.getBoundingClientRect().top + (from + to) / 2 * (node.offsetHeight - innerHeight), behavior: 'instant'});
     });
@@ -156,6 +156,17 @@ class Act {
     this.stage.style.setProperty('--floor', bottom);
   }
 
+  // Back to a still picture with all the words under it.
+  stop() {
+    this.reset();
+    this.canvas.hidden = true;
+    this.stage.removeAttribute('style');
+    for (const {beat} of this.beats) {
+      beat.removeAttribute('style');
+      beat.classList.remove('away');
+    }
+  }
+
   // Returns true while it still moves.
   tick(elapsed) {
     const now = this.progress();
@@ -241,7 +252,7 @@ export function film() {
   if (!root.classList.contains('film')) return;
   for (const brand of document.querySelectorAll('.brand')) split(brand, [...brand.textContent.trim()]);
   let [frame, last] = [0, 0];
-  const wake = () => {frame ||= requestAnimationFrame(tick)};
+  const wake = () => {if (root.classList.contains('film')) frame ||= requestAnimationFrame(tick)};
   const acts = [...document.querySelectorAll('.act')].map(node => new Act(node, wake));
   const grains = document.createElement('canvas');
   grains.className = 'sugar';
@@ -251,6 +262,15 @@ export function film() {
   const nav = document.querySelector('nav');
   const cookie = document.querySelector('#cookie');
   let [turn, up] = [scrollY, true];
+  // Less motion can be asked for while the page is open.
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({matches}) => {
+    if (!matches || !root.classList.contains('film')) return;
+    root.classList.remove('film');
+    cancelAnimationFrame(frame);
+    for (const act of acts) act.stop();
+    grains.remove();
+    nav.classList.remove('aside');
+  });
 
   function tick(now) {
     frame = 0;
