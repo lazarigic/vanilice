@@ -83,7 +83,12 @@ class Act {
       }
     } catch (error) {
       // Without the frames the first picture stays, and every word can still be read.
-      if (error.name !== 'AbortError') this.size = null;
+      // It asks again after a while, not with every picture the screen draws.
+      if (!abort.signal.aborted) setTimeout(() => {
+        if (this.abort !== abort) return;
+        this.size = null;
+        this.wake();
+      }, 5000);
     }
   }
 
