@@ -116,6 +116,43 @@ describe('the landing page', {concurrency: 4}, () => {
     await context.close();
   });
 
+  test('on a small phone nothing in the pinned pictures is cut off', async () => {
+    for (const [width, height] of [[320, 454], [320, 568], [375, 553], [568, 320]]) {
+      const {context, page} = await visit(width, {viewport: {width, height}});
+      for (const [act, part] of [['open', 0], ['open', .5], ['open', .95], ['dress', .95], ['wait', .1], ['law', .95], ['crowd', 1]]) {
+        await page.evaluate(([act, part]) => {
+          const {top, height} = document.querySelector(`.act.${act}`).getBoundingClientRect();
+          scrollTo({top: scrollY + top + part * (height - innerHeight), behavior: 'instant'});
+        }, [act, part]);
+        await page.waitForFunction(act => {
+          const seen = [...document.querySelectorAll(`.act.${act} .beat`)].filter(beat => getComputedStyle(beat).opacity > .98);
+          return seen.length === 1 && [...seen[0].querySelectorAll('h1, h2, p, li, a')].every(node => {
+            const {top, bottom, height} = node.getBoundingClientRect();
+            return !height || top >= 0 && bottom <= innerHeight;
+          });
+        }, act, {timeout: 5000}).catch(() => assert.fail(`${act} at ${part} does not fit ${width}x${height}`));
+      }
+      await context.close();
+    }
+  });
+
+  test('a browser that cannot read the pictures keeps the first one and stops asking', async () => {
+    const context = await browser.newContext({viewport: {width: 390, height: 844}});
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      window.asked = 0;
+      window.createImageBitmap = () => {window.asked++; return Promise.reject(new Error('no AVIF'))};
+    });
+    await page.goto(origin);
+    await page.waitForFunction(() => window.asked >= 3);
+    await page.waitForTimeout(500);
+    const before = await page.evaluate(() => window.asked);
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => window.asked), before);
+    assert.ok(await page.locator('.act.open canvas').isHidden());
+    await context.close();
+  });
+
   test('with less motion the film is still pictures, and every word is on the page', async () => {
     const context = await browser.newContext({viewport: {width: 1000, height: 900}, reducedMotion: 'reduce'});
     const page = await context.newPage();

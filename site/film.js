@@ -30,7 +30,7 @@ class Act {
   reset() {
     this.abort?.abort();
     this.free();
-    [this.blobs, this.drawn, this.index, this.size] = [[], -1, null, null];
+    [this.blobs, this.drawn, this.failed, this.index, this.size] = [[], -1, 0, null, null];
   }
 
   // The canvas keeps what it shows.
@@ -118,7 +118,16 @@ class Act {
       this.wake();
       if (pictures !== this.pictures || !pictures.has(frame)) return picture.close();
       pictures.set(frame, picture);
-    }, () => pictures.delete(frame));
+    }, () => {
+      // Not again: the browser cannot read this picture. When it can read none, the rest is not needed either.
+      if (pictures !== this.pictures) return;
+      pictures.delete(frame);
+      delete this.blobs[frame];
+      if (this.drawn < 0 && ++this.failed >= 3) {
+        this.abort.abort();
+        this.blobs = [];
+      }
+    });
   }
 
   draw(at) {
@@ -215,7 +224,7 @@ function split(node, pieces, between = '') {
   const [whole, parts] = [document.createElement('span'), document.createElement('span')];
   whole.className = 'whole';
   whole.textContent = node.textContent;
-  parts.ariaHidden = 'true';
+  parts.setAttribute('aria-hidden', 'true');
   pieces.forEach((piece, i) => {
     const part = document.createElement('span');
     part.className = 'part';
@@ -236,7 +245,7 @@ export function film() {
   const acts = [...document.querySelectorAll('.act')].map(node => new Act(node, wake));
   const grains = document.createElement('canvas');
   grains.className = 'sugar';
-  grains.ariaHidden = 'true';
+  grains.setAttribute('aria-hidden', 'true');
   document.body.append(grains);
   const snow = sugar(grains);
   const nav = document.querySelector('nav');

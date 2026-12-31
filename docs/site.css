@@ -122,11 +122,24 @@ html:not(.film) .open .cut { display: none; }
   .film .crowd .frame { top: auto; bottom: 0; mask-image: linear-gradient(transparent, #000 12%); }
   .film .crowd .beat.over { top: 9svh; }
 }
+/* An upright screen with little height, such as a small phone: a smaller picture and smaller words, so that all of it fits. */
+@media (max-aspect-ratio: 5/4) and (max-height: 620px) {
+  .film .stage { --wide: max(100vw, min(235vw, 92svh)); }
+  .film :is(.wait, .law) .stage { --wide: max(100vw, min(125vw, 100svh)); }
+  .film .open .brand { font-size: min(26.6vw, 21svh); }
+  .film .hero { gap: 8px; }
+  .film .hero h1 { font-size: 24px; }
+  .film .hero .actions { margin-top: 10px; }
+  .film .hero .button { min-height: 0; padding: 8px 18px; font-size: 16px; }
+  .film .beat :is(p, li) { font-size: 16px; line-height: 1.35; }
+  .film .beat:is(.side, .over, .under) h2 { font-size: 26px; }
+  .film .layers strong { font-size: 21px; }
+}
 /* A phone on its side: little height, so the words are small and stand beside the cookie. */
 @media (max-height: 540px) and (min-aspect-ratio: 5/4) {
   .film .open .brand { font-size: 34svh; translate: 0 -12%; }
   .film .beat :is(p, li) { font-size: 15px; line-height: 1.35; }
-  .film .beat h2, .film .hero h1 { font-size: 24px; }
+  .film .beat h2, .film .beat.side h2, .film .hero h1 { font-size: 24px; }
   .film .layers strong { font-size: 21px; }
   .film .hero { padding-bottom: 16px; }
   .film .hero .button { min-height: 0; padding: 8px 16px; font-size: 15px; }
@@ -134,6 +147,10 @@ html:not(.film) .open .cut { display: none; }
   .film .beat.over { inset: 7svh 0 auto; }
   .film .beat.over p { margin-block: 4px 8px; }
   .film .beat.under { inset: 50% auto auto 0; width: calc(50vw - var(--wide) * .235); padding-right: 12px; transform: translateY(-50%); text-align: left; }
+}
+/* The smallest phones on their side: the words beside the cookie would run over the name. */
+@media (max-height: 540px) and (min-aspect-ratio: 5/4) and (max-width: 760px) {
+  .film .hero .pitch > p:not(.actions) { display: none; }
 }
 /* What comes after an act pushes over it with an edge of sugar. */
 :where(main > section:not(.act)) { background: var(--sugar); }
