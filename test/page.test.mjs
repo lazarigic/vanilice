@@ -85,4 +85,46 @@ describe('the landing page', {concurrency: 4}, () => {
     assert.match(await page.locator('#look-said').innerText(), /your own policy page/);
     await context.close();
   });
+
+  for (const width of [1440, 390]) test(`the scroll plays the film at ${width}, both ways`, async () => {
+    const {context, page, errors} = await visit(width);
+    const at = (act, part) => page.evaluate(([act, part]) => {
+      const {top, height} = document.querySelector(`.act.${act}`).getBoundingClientRect();
+      scrollTo({top: scrollY + top + part * (height - innerHeight), behavior: 'instant'});
+    }, [act, part]);
+    const seen = async (act, part, words) => {
+      await at(act, part);
+      await page.waitForFunction(([act, words]) => {
+        const node = document.querySelector(`.act.${act}`);
+        const beats = [...node.querySelectorAll('.beat')].filter(beat => getComputedStyle(beat).opacity > .9);
+        return !node.querySelector('canvas').hidden && beats.length === 1 && beats[0].textContent.includes(words);
+      }, [act, words], {timeout: 8000});
+      return page.locator(`.act.${act} canvas`).evaluate(node => node.toDataURL('image/webp', .2));
+    };
+    const closed = await seen('open', 0, 'from one file');
+    assert.notEqual(await seen('open', .5, 'Your file'), closed, 'the cookie opens');
+    await seen('dress', .95, 'Dark chocolate');
+    await seen('wait', .95, 'winds them up');
+    await seen('law', .1, 'read the law');
+    await seen('crowd', 1, 'bake your own');
+    await page.locator('.act.crowd').getByRole('link', {name: 'Get started'}).click({trial: true});
+    await seen('open', 0, 'from one file');
+    await page.locator('.act.open .hero').getByRole('link', {name: 'Try it'}).click({trial: true});
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test('with less motion the film is still pictures, and every word is on the page', async () => {
+    const context = await browser.newContext({viewport: {width: 1000, height: 900}, reducedMotion: 'reduce'});
+    const page = await context.newPage();
+    const frames = [];
+    page.on('request', request => {if (request.url().endsWith('.bin')) frames.push(request.url())});
+    await page.goto(origin + '/', {waitUntil: 'load'});
+    for (const beat of await page.locator('.beat').all()) {
+      await beat.scrollIntoViewIfNeeded();
+      assert.equal(await beat.evaluate(node => getComputedStyle(node).opacity), '1');
+    }
+    assert.deepEqual(frames, []);
+    await context.close();
+  });
 });

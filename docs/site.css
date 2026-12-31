@@ -4,7 +4,7 @@
 @font-face { font-family: Onest; src: url(fonts/onest-cyrillic.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116; }
 
 /* A box of cookies: pink board, red print, powdered sugar at the edges, the facts on the back. */
-:root { --pink: #ffb7cd; --jam: #d3122f; --sugar: #fff; --dough: #f5c46b; --ink: #3a0713; --blue: #1f3fc4; --gutter: clamp(20px, 5vw, 72px); --edge: 26px; }
+:root { --pink: #f6bfcb; --jam: #d3122f; --sugar: #fff; --dough: #f5c46b; --ink: #3a0713; --blue: #1f3fc4; --gutter: clamp(20px, 5vw, 72px); --edge: 26px; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-color: var(--jam) var(--pink); }
 body { margin: 0; background: var(--sugar); color: var(--ink); font: 400 18px/1.6 Onest, system-ui, sans-serif; }
@@ -19,33 +19,170 @@ a { color: inherit; text-underline-offset: .2em; }
 .skip { position: absolute; left: -999px; z-index: 5; padding: 12px 18px; background: var(--sugar); }
 .skip:focus { left: 12px; top: 12px; }
 
-.box { position: relative; background: var(--pink); }
 /* The letters of the brand are taller than their line. Without this they lie over the links next to them and take the clicks. */
 .brand { pointer-events: none; }
-nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; padding: 14px var(--gutter) 0; }
+nav { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; padding: 14px var(--gutter) 10px; background: var(--pink); }
 nav a { padding: 10px 14px; border-radius: 25px; font-weight: 600; text-decoration: none; }
+main { outline: 0; }
 
-.hero { position: relative; display: grid; grid-template-columns: 1fr clamp(320px, 38vw, 580px) 1fr; column-gap: 28px; align-items: end; max-width: 1600px; margin: 0 auto; padding: 0 var(--gutter) 76px; outline: 0; }
-.hero .brand { grid-column: 1 / -1; color: var(--jam); font-size: clamp(76px, 26.6vw, 440px); line-height: .92; text-align: center; white-space: nowrap; margin-inline: calc(var(--gutter) * -1); }
-.vanilica { grid-column: 2; grid-row: 2; width: 100%; margin-top: -14%; }
-.hero h1 { grid-column: 1; grid-row: 2; padding-bottom: 18px; }
-.pitch { grid-column: 3; grid-row: 2; padding-bottom: 18px; }
-.badge { position: absolute; left: clamp(200px, 20vw, 330px); top: clamp(246px, 24.4vw, 396px); width: clamp(84px, 8vw, 126px); rotate: -10deg; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .button { display: inline-flex; align-items: center; min-height: 52px; padding: 10px 26px; border: 3px solid var(--ink); border-radius: 28px; background: var(--jam); color: var(--sugar); font-weight: 700; text-decoration: none; }
 .button.quiet { background: var(--sugar); color: var(--ink); }
-/* The lid settles once, when the page opens. */
-@media (prefers-reduced-motion: no-preference) {
-  .lid { animation: close 1.1s cubic-bezier(.3, 1.4, .5, 1) both; transform-box: fill-box; transform-origin: 90% 100%; }
-  @keyframes close { from { transform: translateY(-46px) rotate(9deg); } }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+/* The film. Without JavaScript, with less motion or less data, an act is one still picture with its words below. */
+main > .act, .act { --wall: var(--pink); --floor: var(--pink); position: relative; padding: 0; background: var(--floor); }
+.act.dress { --wall: #ebbc74; --floor: #f6d7a5; }
+.act.law { --wall: #2143a8; --floor: #4b6fce; color: var(--sugar); }
+.act.law h2 { color: var(--sugar); }
+.stage { position: relative; padding-bottom: 56px; }
+.frame { position: relative; overflow: hidden; }
+.frame img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: cover; }
+.act .brand { color: var(--jam); font-size: 26.6vw; line-height: .92; text-align: center; white-space: nowrap; }
+.beat { position: relative; max-width: 1200px; margin: 0 auto; padding: 28px var(--gutter) 0; }
+.beat h1 { font-size: clamp(30px, 2.7vw, 42px); }
+.beat h2 { max-width: 14em; }
+.beat p { max-width: 32em; margin-top: 14px; font-size: 20px; }
+.beat .pitch p { margin: 0; font-size: 18px; }
+.beat .actions { margin-top: 20px !important; }
+.badge { display: none; }
+.hint { display: none; }
+.layers { display: grid; gap: 10px; list-style: none; font-size: 20px; }
+.layers strong { color: var(--jam); }
+html:not(.film) .open .stage { display: grid; }
+html:not(.film) .open .brand { order: -1; }
+html:not(.film) .open .cut { display: none; }
+
+/* With the film. The frame covers the stage, like a wide picture on a screen. */
+.film .act { height: calc(var(--length) * 100svh); }
+.film .stage { --wide: max(100vw, min(177.78svh, 235vw)); --high: calc(var(--wide) * .5625); position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; background: linear-gradient(var(--wall) 50%, var(--floor) 50%); }
+.film .frame { position: absolute; left: 50%; top: calc((100svh - var(--high)) / 2); width: var(--wide); height: var(--high); margin-left: calc(var(--wide) / -2); }
+.film .frame img { width: 100%; height: 100%; max-height: none; }
+.film .frame canvas { position: absolute; top: 0; left: 50%; width: 100%; height: 100%; translate: -50%; }
+.film .cut { overflow: visible; opacity: calc(1 - (var(--at, 0) - .085) * 200); }
+.film .open .brand { position: absolute; inset: calc(50svh - var(--high) * .3) 0 auto; font-size: min(26.6vw, 47svh); translate: 0 -34%; }
+.beat .badge { position: absolute; }
+.film .beat { position: absolute; max-width: none; margin: 0; translate: 0 calc(var(--off, 0) * 46px); will-change: opacity; }
+.film .beat:not([data-at^='0 ']) { opacity: 0; }
+.film .beat.away { pointer-events: none; }
+.film .beat p { text-wrap: balance; }
+.film .beat.side { left: 0; top: 50%; width: calc(50vw - var(--wide) * .19); padding-right: 28px; transform: translateY(-50%); }
+.film .beat.side h2 { font-size: clamp(32px, 3.5vw, 56px); }
+.film .beat.over { inset: 11svh 0 auto; text-align: center; }
+.film .beat.over :is(h2, p) { margin-inline: auto; }
+.film .beat.over .actions { justify-content: center; }
+.film .beat.under { inset: auto 0 5svh; text-align: center; }
+.film .beat.under :is(h2, p) { margin-inline: auto; }
+.film .beat.under h2 { font-size: clamp(32px, 6svh, 62px); }
+.film .beat.under p { margin-top: 6px; }
+.film .hero { inset: auto 0 0; display: grid; grid-template-columns: 1fr calc(var(--wide) * .32) 1fr; align-items: end; padding: 0 var(--gutter) 64px; }
+.film .hero h1 { grid-column: 1; }
+.film .hero .pitch { grid-column: 3; grid-row: 1; }
+.film .hint { position: absolute; bottom: 24px; left: 0; right: 0; display: block; max-width: none; margin: 0; font-size: 16px; font-weight: 600; text-align: center; }
+.film .hint::after { content: ''; display: block; width: 12px; height: 12px; margin: 4px auto 0; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translate(4px, 4px); } }
+.film .hero .badge { display: block; left: calc(50vw - var(--wide) * .245); bottom: max(21svh, 188px); width: clamp(84px, 8vw, 122px); rotate: -10deg; }
+/* The names of the layers hang next to the layers. */
+.film .layers { inset: 0; display: block; padding: 0; translate: none; pointer-events: none; }
+.film .layers li { position: absolute; left: calc(50vw + var(--wide) * .195); top: calc(50svh + var(--high) * var(--y)); max-width: min(17em, 50vw - var(--wide) * .195 - 20px); padding-left: 58px; line-height: 1.35; translate: calc(var(--off, 0) * var(--from)) -50%; }
+.film .layers li::before { content: ''; position: absolute; left: 0; top: .7em; width: 46px; height: 3px; background: var(--ink); }
+.film .layers strong { display: block; font: 400 clamp(26px, 2.4vw, 38px)/1.1 'Bagel Fat One', Onest, sans-serif; }
+.film .layers li:nth-child(1) { --y: -.27; --from: 60px; }
+.film .layers li:nth-child(2) { --y: 0; --from: 120px; }
+.film .layers li:nth-child(3) { --y: .27; --from: 180px; }
+
+/* On an upright screen the picture stands at the top and the words below it. */
+@media (max-aspect-ratio: 5/4) {
+  .film .stage { --wide: max(100vw, min(235vw, 112svh)); --top: 3svh;
+    background: linear-gradient(var(--wall) calc(var(--top) + var(--high) * .1), var(--floor) calc(var(--top) + var(--high) * .88)); }
+  .film :is(.wait, .law) .stage { --wide: max(125vw, min(125vw, 112svh)); }
+  .film .frame { top: var(--top); }
+  .film .frame { mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
+  /* The chocolate comes from above the screen, so here the picture starts at the very top. */
+  .film .dress .stage { --wide: max(100vw, min(200vw, 112svh)); --top: 0px; }
+  .film .dress .frame { mask-image: linear-gradient(#000 88%, transparent); }
+  .film .open .brand { inset: calc(3svh + var(--high) * .41) 0 auto; font-size: min(26.6vw, 30svh); translate: 0 -80%; }
+  .film .beat:is(.side, .over, .under) { inset: calc(var(--top) + var(--high) * .84) 0 auto; width: auto; padding: 0 var(--gutter); transform: none; text-align: center; }
+  .film .beat.side :is(h2, p) { margin-inline: auto; }
+  .film .beat:is(.side, .under) h2 { font-size: clamp(32px, 4.4svh, 56px); }
+  .film :is(.wait, .law) .stage { --top: max(8svh, (100svh - var(--high) - 260px) / 2); }
+  .film :is(.wait, .law) .frame { top: var(--top); }
+  .film :is(.wait, .law) .beat.over { top: calc(var(--top) + var(--high) * .98); }
+  .film .hero { inset: calc(3svh + var(--high) * .75) 0 auto; grid-template-columns: 1fr; gap: 14px; padding: 0 var(--gutter); text-align: center; }
+  .film .hero .pitch { grid-column: 1; grid-row: auto; }
+  .film .hero .actions { justify-content: center; }
+  .film .hero :is(h1, .pitch p) { margin-inline: auto; }
+  .film .hint { display: none; }
+  .film .hero .badge { display: none; }
+  .film .layers { inset: calc(3svh + var(--high) * .92) 0 auto; display: grid; justify-content: center; padding-inline: var(--gutter); }
+  .film .layers li { position: relative; left: auto; top: auto; max-width: none; padding: 0; text-align: center; translate: calc(var(--off, 0) * var(--from)) 0; }
+  .film .layers li::before { display: none; }
+  .film .layers strong { font-size: 24px; }
+  /* The crowd stands on the floor of the screen and the words are above it. */
+  .film .crowd .stage { background: var(--wall); }
+  .film .crowd .frame { top: auto; bottom: 0; mask-image: linear-gradient(transparent, #000 12%); }
+  .film .crowd .beat.over { top: 9svh; }
 }
-/* Sugar runs over the edge of a coloured field. */
-.box::after, .look::before, .look::after, .laws::before, .laws::after, footer::before {
-  content: ''; position: absolute; inset-inline: 0; height: var(--edge);
-  background: radial-gradient(circle at 50% 100%, var(--sugar) calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / calc(var(--edge) * 2) var(--edge) repeat-x;
+/* A phone on its side: little height, so the words are small and stand beside the cookie. */
+@media (max-height: 540px) and (min-aspect-ratio: 5/4) {
+  .film .open .brand { font-size: 34svh; translate: 0 -12%; }
+  .film .beat :is(p, li) { font-size: 15px; line-height: 1.35; }
+  .film .beat h2, .film .hero h1 { font-size: 24px; }
+  .film .layers strong { font-size: 21px; }
+  .film .hero { padding-bottom: 16px; }
+  .film .hero .button { min-height: 0; padding: 8px 16px; font-size: 15px; }
+  .film .hero .badge, .film .hint { display: none; }
+  .film .beat.over { inset: 7svh 0 auto; }
+  .film .beat.over p { margin-block: 4px 8px; }
+  .film .beat.under { inset: 50% auto auto 0; width: calc(50vw - var(--wide) * .235); padding-right: 12px; transform: translateY(-50%); text-align: left; }
 }
-.box::after, .look::after, .laws::after { bottom: 0; }
-.look::before, .laws::before, footer::before { top: 0; transform: scaleY(-1); }
+/* What comes after an act pushes over it with an edge of sugar. */
+:where(main > section:not(.act)) { background: var(--sugar); }
+main > section:not(.act) { position: relative; z-index: 2; overflow-x: clip; }
+main > section:not(.act)::before { --own: var(--sugar); content: ''; position: absolute; inset-inline: 0; top: calc(1px - var(--edge)); height: var(--edge); pointer-events: none;
+  background: radial-gradient(circle at 50% 100%, var(--own) calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / calc(var(--edge) * 2) var(--edge) repeat-x; }
+main > .look::before { --own: var(--dough) !important; }
+main > .laws::before { --own: var(--blue) !important; }
+main > section:not(.act):has(+ .act), main > .limits { padding-bottom: 110px; }
+footer { position: relative; z-index: 2; }
+footer::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: var(--edge); transform: scaleY(-1);
+  background: radial-gradient(circle at 50% 100%, var(--sugar) calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / calc(var(--edge) * 2) var(--edge) repeat-x; }
+/* The next act takes the place of a section with an edge of its own colour. */
+main > section:not(.act):has(+ .act)::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--edge);
+  background: radial-gradient(circle at 50% 100%, var(--next, var(--pink)) calc(var(--edge) - .5px), transparent var(--edge)) 50% 0 / calc(var(--edge) * 2) var(--edge) repeat-x; }
+main > .try { --next: #ecbd77; }
+main > .inside { --next: #2143a8; }
+
+/* Movement around the film. */
+.sugar { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.whole { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.part { display: inline-block; white-space: pre; }
+.film nav { gap: 0; position: fixed; inset: 0 0 auto; padding: 12px var(--gutter); background: none; transition: translate .35s ease; }
+.film nav.aside { translate: 0 -110%; }
+.film nav a { background: var(--sugar); border-radius: 0; }
+.film nav a:first-child { border-radius: 25px 0 0 25px; padding-left: 22px; }
+.film nav a:last-child { border-radius: 0 25px 25px 0; padding-right: 22px; }
+@media (max-width: 389px) { .film nav { padding-inline: 4px; } .film nav a { font-size: 14px; padding-inline: 5px; } .film nav a:first-child { padding-left: 14px; } .film nav a:last-child { padding-right: 14px; } }
+.film body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 5; height: 6px; border-radius: 0 6px 6px 0; background: var(--jam); transform: scaleX(var(--read, 0)); transform-origin: 0 0; pointer-events: none; }
+.film .open .part { animation: drop .9s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 55ms); }
+@keyframes drop { from { transform: translateY(-70vh) rotate(-16deg); } }
+/* Each letter leaves at its own speed when the cookie opens. */
+.film .open .brand .part { translate: 0 calc(var(--at, 0) * (-520vh - var(--i) * 90vh)); rotate: calc(var(--at, 0) * (var(--i) - 3.5) * 60deg); }
+.film #cookie { --o: var(--open, 0); }
+.film #cookie .half.top { transform: translateY(calc(var(--o) * -110px)) rotate(calc(var(--o) * -5deg)); }
+.film #cookie .half.bottom { transform: translateY(calc(var(--o) * 110px)) rotate(calc(var(--o) * 3deg)); }
+.film #jam { transform: scale(calc(1 - var(--o) * .22), calc(1 - var(--o) * .1)); }
+.film #cookie.squash { animation: squash .5s ease-out; }
+@keyframes squash { 30% { transform: scale(1.02, .975); } 65% { transform: scale(.992, 1.012); } }
+.film .comes { transition: transform .7s cubic-bezier(.2, .9, .3, 1), opacity .5s; }
+.film h2.comes .part { transition: transform .7s cubic-bezier(.25, 1.35, .5, 1), opacity .3s; transition-delay: calc(var(--i) * 60ms); }
+.film h2.comes:not(.here) .part { transform: translateY(.9em) rotate(5deg); opacity: 0; }
+.film :is(.points li, .limits li, .watch li).comes:not(.here) { transform: translateX(-34px); opacity: 0; }
+.film .facts.comes:not(.here) { transform: translateY(90px) rotate(9deg); }
+.film :is(figure, .settings).comes:not(.here) { transform: translateY(60px); }
+.film #laws-found li { animation: deal .55s cubic-bezier(.25, 1.2, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes deal { from { transform: translateX(70px) rotate(2deg); opacity: 0; } }
+.film footer .part { transition: transform .8s cubic-bezier(.3, 1.4, .5, 1); transition-delay: calc(var(--i) * 50ms); }
+.film footer .comes:not(.here) .part { transform: translateY(80%); }
 
 main > section { padding: 84px max(var(--gutter), (100% - 1400px) / 2) 0; }
 .intro p { max-width: 36em; margin-top: 18px; font-size: 20px; }
@@ -87,7 +224,7 @@ select, .check, .check input { cursor: pointer; }
 
 
 /* The fitting room: the real banner in a small window, with its clothes on the left. */
-main > .look { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 30px clamp(32px, 5vw, 80px); align-items: start; margin-top: 96px; padding-top: 110px; padding-bottom: 110px; background: var(--dough); }
+main > .look { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 30px clamp(32px, 5vw, 80px); align-items: start; padding-top: 90px; padding-bottom: 110px; background: var(--dough); }
 .look h2 { color: var(--ink); }
 .look .intro { grid-column: 1 / -1; }
 #wardrobe { display: grid; gap: 22px; }
@@ -140,7 +277,7 @@ main > .look { position: relative; display: grid; grid-template-columns: minmax(
 .facts th { font-weight: 700; text-align: start; }
 .facts td { text-align: end; }
 
-main > .laws { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); margin-top: 96px; padding-top: 110px; padding-bottom: 110px; background: var(--blue); color: var(--sugar); }
+main > .laws { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(32px, 6vw, 96px); padding-top: 90px; padding-bottom: 110px; background: var(--blue); color: var(--sugar); }
 .laws h2 { color: var(--sugar); }
 .laws > div > p { margin-top: 18px; font-size: 20px; }
 .laws :focus-visible { outline-color: var(--dough); }
@@ -188,7 +325,7 @@ del { color: #ff9db6; } ins { color: #ffd98c; }
 .ways .code pre, .code.tall pre { padding-top: 66px; padding-right: 12px; }
 .limits ul { max-width: 44em; margin: 12px 0 0; padding-left: 1.2em; }
 .limits li { margin-top: 8px; }
-footer { position: relative; margin-top: 110px; padding: 76px var(--gutter) 0; overflow: hidden; background: var(--jam); color: var(--sugar); text-align: center; }
+footer { margin-top: 0; padding: 76px var(--gutter) 0; overflow: hidden; background: var(--jam); color: var(--sugar); text-align: center; }
 footer p + p { margin-top: 10px; }
 footer :focus-visible { outline-color: var(--sugar); }
 footer .brand { height: .74em; margin-inline: calc(var(--gutter) * -1); color: var(--pink); font-size: 26.6vw; line-height: .92; white-space: nowrap; }
@@ -196,22 +333,14 @@ footer .brand { height: .74em; margin-inline: calc(var(--gutter) * -1); color: v
 @media (max-width: 1000px) {
   .try, .inside, main > .look, main > .laws, .watch, .ways { grid-template-columns: minmax(0, 1fr); }
   .careful { grid-column: 1; }
-  .hero { grid-template-columns: 1fr 1fr; padding-bottom: 60px; row-gap: 20px; }
-  .vanilica { grid-column: 1 / -1; width: min(82%, 480px); margin: -9% auto 0; }
-  .hero h1 { grid-row: 3; align-self: start; padding: 0; }
-  .pitch { grid-column: 2; grid-row: 3; align-self: start; padding: 0; }
-  .badge { top: 26vw; left: auto; right: 5vw; width: 104px; }
 }
 @media (max-width: 620px) {
   :root { --edge: 18px; }
   body { font-size: 17px; }
   nav { gap: 0; padding-inline: 8px; font-size: 16px; }
   nav a { padding-inline: 8px; }
-  .hero { grid-template-columns: 1fr; }
-  .hero .pitch { grid-column: 1; grid-row: 4; }
-  .badge { top: 36vw; right: 3vw; width: 92px; }
   main > section { padding-top: 64px; }
-  main > :is(.look, .laws) { margin-top: 72px; padding-block: 84px; }
+  main > :is(.look, .laws) { padding-block: 72px 84px; }
   .window { height: 600px; border-radius: 22px; }
   .settings div { grid-template-columns: 1fr; padding-inline: 14px; }
   .half { margin-inline: 6px; padding-inline: 14px; }

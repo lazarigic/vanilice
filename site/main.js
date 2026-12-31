@@ -8,6 +8,7 @@ import {lawsFor} from '../src/laws.js';
 import {policyHtml} from '../src/policy.js';
 import {loadRegister} from '../src/node.js';
 import {themes} from '../src/themes.js';
+import {film} from './film.js';
 import {demoRegister} from './register.js';
 
 const find = selector => document.querySelector(selector);
@@ -42,7 +43,15 @@ function draw() {
   if (rows.length && !reduced) for (const row of now) if (!rows.includes(row.textContent)) row.classList.add('fresh');
   rows = now.map(row => row.textContent);
 }
-jam.addEventListener('input', draw);
+jam.addEventListener('input', () => {
+  draw();
+  // The cookie gives a little, like dough under a thumb.
+  if (reduced) return;
+  const cookie = find('#cookie');
+  cookie.classList.remove('squash');
+  void cookie.offsetWidth;
+  cookie.classList.add('squash');
+});
 jam.addEventListener('submit', event => event.preventDefault());
 find('#cookie').addEventListener('click', event => {
   const [target] = event.composedPath();
@@ -154,6 +163,8 @@ function laws() {
     item.append(title, reason, text, source);
     return item;
   })));
+  // They are dealt like cards, one after the other.
+  [...list.children].forEach((item, i) => item.style.setProperty('--i', i));
   if (missing.length) {
     const item = document.createElement('li');
     item.textContent = `There is no own list of sources for ${missing.join(', ')} yet. You can add one as a small JSON file.`;
@@ -174,3 +185,5 @@ for (const button of document.querySelectorAll('[data-copy]')) button.addEventLi
   }
   setTimeout(() => {button.textContent = 'Copy'}, 2500);
 });
+
+film();

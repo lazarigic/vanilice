@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vanilice: cookie banner and cookie policy from one file</title>
 <meta name="description" content="An open source cookie consent tool you host yourself. One file makes the banner, the policy and the checks, and it can watch the privacy laws of the countries you work in.">
-<meta name="theme-color" content="#ffb7cd">
+<meta name="theme-color" content="#f6bfcb">
 <meta property="og:title" content="Vanilice: cookie banner and cookie policy from one file">
 <meta property="og:description" content="An open source cookie consent tool you host yourself. It also watches the privacy laws of the countries you work in.">
 <meta property="og:url" content="https://vanilice.lazarigic.com/">
@@ -14,11 +14,16 @@
 <link rel="canonical" href="https://vanilice.lazarigic.com/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="film/open-first.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="site.css">
+<script>
+  // The film follows the scroll. Who asks for less motion or less data gets still pictures instead.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('film');
+</script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to the content</a>
-<header class="box">
+<header>
   <nav aria-label="Main">
     <a href="#try">Try it</a>
     <a href="#look">Themes</a>
@@ -26,33 +31,37 @@
     <a href="#start">Get started</a>
     <a class="github" href="https://github.com/lazarigic/vanilice">GitHub</a>
   </nav>
-  <div class="hero" id="content" tabindex="-1">
-    <p class="brand" translate="no">Vanilice</p>
-    <svg class="vanilica" viewBox="0 0 560 336" role="img" aria-label="A smiling vanilica: two flat round cookies with jam between them">
-      <g stroke="#3a0713" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M36 206c0 68 24 122 74 122h340c50 0 74-54 74-122z" fill="#f5c46b"/>
-        <path d="M84 296c10 10 20 12 34 12h324c14 0 24-2 34-12" fill="none" stroke="#d9963a"/>
-        <path d="M22 186c0-20 16-28 40-28h436c24 0 40 8 40 28s-14 28-36 29c-14 1-16 10-16 24 0 16-9 26-21 26s-21-10-21-25c0-16-6-25-20-25H132c-14 0-18 7-18 18 0 14-8 22-19 22s-19-8-19-21c0-12-4-18-16-19-24-2-38-9-38-29z" fill="#d3122f"/>
-        <path d="M46 182c8 5 18 6 32 6" fill="none" stroke="#ff8fa3"/>
-        <path d="M226 254v8M334 254v8" stroke-width="19"/>
-        <path d="M260 262c9 15 31 15 40 0" fill="none"/>
-        <g class="lid">
-          <path d="M34 134C34 70 72 34 128 34h304c56 0 94 36 94 100 0 20-10 28-30 28H64c-20 0-30-8-30-28z" fill="#f5c46b"/>
-          <path d="M46 98C58 56 88 34 128 34h304c40 0 70 22 82 64-10 24-38 24-52 6-14 28-52 28-68 4-18 26-60 24-74 0-18 28-62 26-78 0-16 24-56 24-70-2-16 24-54 22-66-4-14 20-46 18-60-4z" fill="#fff"/>
-        </g>
-      </g>
-      <g fill="#fff"><circle cx="120" cy="12" r="5"/><circle cx="430" cy="8" r="6"/><circle cx="508" cy="30" r="4"/><circle cx="44" cy="40" r="6"/><circle cx="270" cy="10" r="4"/></g>
-    </svg>
-    <svg class="badge" viewBox="0 0 160 160" aria-hidden="true"><path d="M80 4l14 13 18-8 8 18 20-1 0 20 18 7-7 18 14 14-14 14 7 18-18 7 0 20-20-1-8 18-18-8-14 13-14-13-18 8-8-18-20 1 0-20-18-7 7-18L-5 85l14-14-7-18 18-7 0-20 20 1 8-18 18 8z" transform="translate(4 -2) scale(.95)" fill="#1f3fc4"/><text x="80" y="74" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">Free and</text><text x="80" y="102" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">open</text></svg>
-    <h1>The cookie banner and the cookie policy, from one file</h1>
-    <div class="pitch">
-      <p>An open source consent tool that you host yourself. It also watches the privacy laws of the countries you work in.</p>
-      <p class="actions"><a class="button" href="#start">Get started</a> <a class="button quiet" href="#try">Try it</a></p>
+  <div class="act open" data-film="open" data-play=".1 .94" style="--length: 5.2">
+    <div class="stage">
+      <div class="frame">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="film/open-best.webp"><img src="film/open-first.webp" width="1600" height="900" alt="A smiling vanilica made of clay: two round cookies with red jam between them"></picture>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <p class="brand" translate="no">Vanilice</p>
+      <div class="frame cut" aria-hidden="true"><img src="film/open-cut.webp" width="1600" height="900" alt=""></div>
+      <div class="beat hero" data-at="0 .1">
+        <svg class="badge" viewBox="0 0 160 160" aria-hidden="true"><path d="M80 4l14 13 18-8 8 18 20-1 0 20 18 7-7 18 14 14-14 14 7 18-18 7 0 20-20-1-8 18-18-8-14 13-14-13-18 8-8-18-20 1 0-20-18-7 7-18L-5 85l14-14-7-18 18-7 0-20 20 1 8-18 18 8z" transform="translate(4 -2) scale(.95)" fill="#1f3fc4"/><text x="80" y="74" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">Free and</text><text x="80" y="102" text-anchor="middle" fill="#fff" font-family="Bagel Fat One" font-size="27">open</text></svg>
+        <h1>The cookie banner and the cookie policy, from one file</h1>
+        <div class="pitch">
+          <p>An open source consent tool that you host yourself. It also watches the privacy laws of the countries you work in.</p>
+          <p class="actions"><a class="button" href="#start">Get started</a> <a class="button quiet" href="#try">Try it</a></p>
+        </div>
+        <p class="hint" aria-hidden="true">Scroll to open it</p>
+      </div>
+      <ul class="beat layers" data-at=".37 .61">
+        <li><strong>The banner</strong> is what your visitors see.</li>
+        <li><strong>Your file</strong> lists what your site stores.</li>
+        <li><strong>The policy</strong> is what they can read.</li>
+      </ul>
+      <div class="beat side" data-at=".76 1">
+        <h2>One filling holds both halves</h2>
+        <p>The banner and the policy are made from the same file, so they cannot disagree.</p>
+      </div>
     </div>
   </div>
 </header>
 
-<main>
+<main id="content" tabindex="-1">
   <section class="try" id="try">
     <div class="intro">
       <h2>Change the jam, both halves change</h2>
@@ -75,6 +84,23 @@
         <p class="label">The policy they can read</p>
         <div id="policy-half" tabindex="0" role="region" aria-label="Cookie policy of the example"></div>
       </section>
+    </div>
+  </section>
+
+  <section class="act dress" data-film="dress" data-play=".02 .92" style="--length: 3.4" aria-label="Themes, as a short film">
+    <div class="stage">
+      <div class="frame">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="film/dress-best.webp"><img src="film/dress-first.webp" width="1600" height="900" alt="The clay vanilica gets a new coat of dark chocolate" loading="lazy"></picture>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="beat under" data-at="0 .38">
+        <h2>White sugar today</h2>
+        <p>Five themes, four places on the screen, and your own colours.</p>
+      </div>
+      <div class="beat under" data-at=".62 1">
+        <h2>Dark chocolate tomorrow</h2>
+        <p>In every one of them, “Reject all” and “Accept all” look the same.</p>
+      </div>
     </div>
   </section>
 
@@ -120,6 +146,23 @@
     </div>
   </section>
 
+  <section class="act wait" data-film="wait" data-play="0 .96" style="--length: 4.4" aria-label="What waits for a yes, as a short film">
+    <div class="stage">
+      <div class="frame">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="film/wait-best.webp"><img src="film/wait-first.webp" width="1600" height="900" alt="Wind-up toys wait next to the vanilica: a film camera, a map pin, a counter and a megaphone" loading="lazy"></picture>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="beat over" data-at="0 .4">
+        <h2>Your scripts, videos and maps wait</h2>
+        <p>Mark them in your HTML and they stand still, until the visitor says yes.</p>
+      </div>
+      <div class="beat over" data-at=".52 1">
+        <h2>A yes winds them up</h2>
+        <p>Only what was allowed starts to move. After a no, everything keeps standing.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="inside">
     <div class="intro">
       <h2>What is inside</h2>
@@ -146,6 +189,23 @@
         <tr><th scope="row">Price</th><td>free, MIT licence</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section class="act law" data-film="law" data-play="0 .95" style="--length: 4" aria-label="The law watch, as a short film">
+    <div class="stage">
+      <div class="frame">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="film/law-best.webp"><img src="film/law-first.webp" width="1600" height="900" alt="The vanilica with golden glasses reads a large law book" loading="lazy"></picture>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="beat over" data-at="0 .44">
+        <h2>Somebody has to read the law</h2>
+        <p>Vanilice can do it once a day, for the countries you work in.</p>
+      </div>
+      <div class="beat over" data-at=".56 1">
+        <h2>And say what is new</h2>
+        <p>It compares every line with the text it saved last time, and reports the difference.</p>
+      </div>
+    </div>
   </section>
 
   <section class="laws" id="laws">
@@ -183,6 +243,20 @@ Look at: rememberDays
 <ins>+ The answer is kept for at most six months.</ins></code></pre>
       <p>It only reports. Your banner and your policy change when you change them.</p>
     </figure>
+  </section>
+
+  <section class="act crowd" data-film="crowd" data-play="0 .94" style="--length: 3.6" aria-label="The recipe is free, as a short film">
+    <div class="stage">
+      <div class="frame">
+        <picture><source media="(prefers-reduced-motion: reduce)" srcset="film/crowd-best.webp"><img src="film/crowd-first.webp" width="1600" height="900" alt="Hundreds of smiling vanilice stand in rows while sugar falls" loading="lazy"></picture>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="beat over" data-at=".5 1">
+        <h2>Take one, or bake your own</h2>
+        <p>Free and open, under the MIT licence. The whole recipe is on GitHub.</p>
+        <p class="actions"><a class="button" href="#start">Get started</a> <a class="button quiet" href="https://github.com/lazarigic/vanilice">See the recipe</a></p>
+      </div>
+    </div>
   </section>
 
   <section class="start" id="start">
@@ -259,6 +333,6 @@ npx vanilice watch    # what changed in them</code></pre></div>
   <p><a href="https://github.com/lazarigic/vanilice">Vanilice on GitHub</a></p>
   <p class="brand" aria-hidden="true">Vanilice</p>
 </footer>
-<script src="site.js" type="module"></script>
+<script src="site.js" type="module" onerror="document.documentElement.classList.remove('film')"></script>
 </body>
 </html>
