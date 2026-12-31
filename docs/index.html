@@ -17,8 +17,8 @@
 <link rel="preload" href="film/open-first.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="site.css">
 <script>
-  // The film follows the scroll. Who asks for less motion or less data gets still pictures instead.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('film');
+  // The film follows the scroll. Who asks for less motion or less data gets still pictures instead, and so does an old browser.
+  if (CSS.supports('height', '100svh') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('film');
 </script>
 </head>
 <body>

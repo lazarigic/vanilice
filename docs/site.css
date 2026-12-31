@@ -94,7 +94,8 @@ html:not(.film) .open .cut { display: none; }
 @media (max-aspect-ratio: 5/4) {
   .film .stage { --wide: max(100vw, min(235vw, 112svh)); --top: 3svh;
     background: linear-gradient(var(--wall) calc(var(--top) + var(--high) * .1), var(--floor) calc(var(--top) + var(--high) * .88)); }
-  .film :is(.wait, .law) .stage { --wide: max(125vw, min(125vw, 112svh)); }
+  /* The words below need about 200px. */
+  .film :is(.wait, .law) .stage { --wide: max(100vw, min(125vw, (92svh - 200px) * 16 / 9)); }
   .film .frame { top: var(--top); }
   .film .frame { mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
   /* The chocolate comes from above the screen, so here the picture starts at the very top. */
@@ -106,7 +107,7 @@ html:not(.film) .open .cut { display: none; }
   .film .beat:is(.side, .under) h2 { font-size: clamp(32px, 4.4svh, 56px); }
   .film :is(.wait, .law) .stage { --top: max(8svh, (100svh - var(--high) - 260px) / 2); }
   .film :is(.wait, .law) .frame { top: var(--top); }
-  .film :is(.wait, .law) .beat.over { top: calc(var(--top) + var(--high) * .98); }
+  .film :is(.wait, .law) .beat.over { top: min(var(--top) + var(--high) * .98, 100svh - 176px); }
   .film .hero { inset: calc(3svh + var(--high) * .75) 0 auto; grid-template-columns: 1fr; gap: 14px; padding: 0 var(--gutter); text-align: center; }
   .film .hero .pitch { grid-column: 1; grid-row: auto; }
   .film .hero .actions { justify-content: center; }
@@ -175,6 +176,7 @@ main > .inside { --next: #2143a8; }
 .part { display: inline-block; white-space: pre; }
 .film nav { gap: 0; position: fixed; inset: 0 0 auto; padding: 12px var(--gutter); background: none; transition: translate .35s ease; }
 .film nav.aside { translate: 0 calc(-100% - 12px); }
+.film nav:focus-within { translate: none; }
 .film nav a { background: var(--sugar); border-radius: 0; }
 .film nav a:first-child { border-radius: 25px 0 0 25px; padding-left: 22px; }
 .film nav a:last-child { border-radius: 0 25px 25px 0; padding-right: 22px; }

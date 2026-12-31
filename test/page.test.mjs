@@ -116,8 +116,8 @@ describe('the landing page', {concurrency: 4}, () => {
     await context.close();
   });
 
-  test('on a small phone nothing in the pinned pictures is cut off', async () => {
-    for (const [width, height] of [[320, 454], [320, 568], [375, 553], [568, 320]]) {
+  test('on a small or a square screen nothing in the pinned pictures is cut off', async () => {
+    for (const [width, height] of [[320, 454], [320, 568], [375, 553], [568, 320], [960, 768], [800, 640]]) {
       const {context, page} = await visit(width, {viewport: {width, height}});
       for (const [act, part] of [['open', 0], ['open', .5], ['open', .95], ['dress', .95], ['wait', .1], ['law', .95], ['crowd', 1]]) {
         await page.evaluate(([act, part]) => {
@@ -134,6 +134,15 @@ describe('the landing page', {concurrency: 4}, () => {
       }
       await context.close();
     }
+  });
+
+  test('the menu that stepped aside comes back for the keyboard', async () => {
+    const {context, page} = await visit(1440);
+    await page.evaluate(() => document.querySelector('#start').scrollIntoView({behavior: 'instant'}));
+    await page.waitForFunction(() => document.querySelector('nav').getBoundingClientRect().bottom <= 0);
+    await page.evaluate(() => document.querySelector('nav a').focus({preventScroll: true}));
+    await page.waitForFunction(() => document.querySelector('nav').getBoundingClientRect().top >= 0);
+    await context.close();
   });
 
   test('a browser that cannot read the pictures keeps the first one and stops asking', async () => {
