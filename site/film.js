@@ -30,6 +30,7 @@ class Act {
   reset() {
     this.abort?.abort();
     this.free();
+    this.canvas.hidden = true;
     [this.blobs, this.drawn, this.failed, this.index, this.size] = [[], -1, 0, null, null];
   }
 
@@ -54,7 +55,7 @@ class Act {
     const abort = this.abort = new AbortController();
     try {
       const response = await fetch(`film/${this.node.dataset.film}-${size}.bin`, {signal: abort.signal});
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(`${response.status}`);
       const reader = response.body.getReader();
       let [rest, next] = [new Uint8Array(0), 0];
       for (;;) {
@@ -159,7 +160,6 @@ class Act {
   // Back to a still picture with all the words under it.
   stop() {
     this.reset();
-    this.canvas.hidden = true;
     this.stage.removeAttribute('style');
     for (const {beat} of this.beats) {
       beat.removeAttribute('style');
@@ -262,9 +262,10 @@ export function film() {
   const nav = document.querySelector('nav');
   const cookie = document.querySelector('#cookie');
   let [turn, up] = [scrollY, true];
-  // Less motion can be asked for while the page is open.
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({matches}) => {
-    if (!matches || !root.classList.contains('film')) return;
+  // Less motion can be asked for while the page is open, and a window can become too low for the film. The same is asked in the head of the page.
+  const [less, fits] = [matchMedia('(prefers-reduced-motion: reduce)'), matchMedia('(min-height: 440px), (min-width: 560px) and (min-height: 300px)')];
+  for (const query of [less, fits]) query.addEventListener('change', () => {
+    if (!less.matches && fits.matches || !root.classList.contains('film')) return;
     root.classList.remove('film');
     cancelAnimationFrame(frame);
     for (const act of acts) act.stop();

@@ -160,6 +160,19 @@ describe('the landing page', {concurrency: 4}, () => {
     await context.close();
   });
 
+  test('the film stops in a window that becomes too low, and comes back from an error of the server', async () => {
+    const context = await browser.newContext({viewport: {width: 390, height: 844}});
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route('**/open-small.bin', route => asked++ ? route.continue() : route.fulfill({status: 503}));
+    await page.goto(origin);
+    await page.waitForFunction(() => !document.querySelector('.act.open canvas').hidden, null, {timeout: 15000});
+    assert.equal(asked, 2);
+    await page.setViewportSize({width: 844, height: 280});
+    await page.waitForFunction(() => !document.documentElement.classList.contains('film') && !document.querySelector('.beat.away'));
+    await context.close();
+  });
+
   test('a browser that cannot read the pictures keeps the first one and stops asking', async () => {
     const context = await browser.newContext({viewport: {width: 390, height: 844}});
     const page = await context.newPage();
